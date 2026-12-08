@@ -80,13 +80,18 @@ typedef struct {
     uint16_t jump_threshold;
 
     output_t output[NUM_SCREENS];
-    uint8_t  _legacy_reserved;               // Unused slot to avoid reading v0.86 vertical_screen2_split
-    uint8_t  right_edge_target[NUM_SCREENS]; // Per-output right-edge switch target (enum edge_target_e)
-    uint8_t  _reserved;
+    uint8_t  _legacy_reserved;               // Unused slot from v0.86
+    uint8_t  right_edge_target[NUM_SCREENS]; // Classic-mode per-output right-edge target
+    uint8_t  layout_mode;                    // 0=classic, 1=2D window layout
+
+    screen_rect_t layout_screens[MAX_LAYOUT_SCREENS]; // [0..2]=A1..A3, [3..5]=B1..B3
 
     // Keep checksum at the end of the struct
     uint32_t checksum;
 } config_t;
+
+_Static_assert(sizeof(config_t) <= FLASH_PAGE_SIZE, "config_t must fit in one flash page");
+_Static_assert(sizeof(screen_rect_t) == 8 && offsetof(screen_rect_t, w) == 4, "screen_rect_t packing mismatch");
 
 
 /*==============================================================================

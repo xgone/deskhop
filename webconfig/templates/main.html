@@ -102,6 +102,48 @@
 
       </div>
 
+      <div class="row layout-row">
+        <div class="column column-20" style="background-color: #d7e5f0; margin-right: 2em;">
+        </div>
+        <div class="column layout-section">
+          <div class="layout-header">
+            <div>
+              <h3 data-i18n="layout_title" style="margin-bottom: 0.2rem;">Display Layout</h3>
+              <p class="layout-hint" data-i18n="layout_hint">Drag screens to match their physical arrangement. Snap edges align automatically.</p>
+            </div>
+            <div class="layout-actions">
+              <button type="button" class="button button-outline btn-sm" id="btnLayoutPreset" data-i18n="btn_layout_preset">Apply Preset (A1+Vert A2+B1)</button>
+              <button type="button" class="button button-outline btn-sm" id="btnLayoutReset" data-i18n="btn_layout_reset">Reset</button>
+            </div>
+          </div>
+
+          <div id="layout-canvas" aria-label="2D Display Layout">
+            <div id="layout-drag-tip"></div>
+          </div>
+
+          <div id="layout-inspector" class="layout-inspector">
+            <span id="sel-screen-name" class="sel-badge">A1</span>
+            <label class="rect-lbl">X <input type="number" id="inp-rect-x" class="rect-num" step="10" /></label>
+            <label class="rect-lbl">Y <input type="number" id="inp-rect-y" class="rect-num" step="10" /></label>
+            <label class="rect-lbl"><span data-i18n="lbl_width">W</span> <input type="number" id="inp-rect-w" class="rect-num" min="320" max="10000" step="10" /></label>
+            <label class="rect-lbl"><span data-i18n="lbl_height">H</span> <input type="number" id="inp-rect-h" class="rect-num" min="240" max="10000" step="10" /></label>
+            <button type="button" class="button button-outline btn-sm" id="btnRotateScreen" data-i18n="btn_rotate">Rotate 90°</button>
+          </div>
+
+          <div class="layout-presets">
+            <span class="preset-lbl" data-i18n="lbl_size_presets">Size presets:</span>
+            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="2560" data-h="1440">27" 2K (2560×1440)</button>
+            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1080" data-h="1920" data-i18n="preset_24_vert">24" Vertical (1080×1920)</button>
+            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="960" data-h="600" data-i18n="preset_10_tab">10" Tablet (960×600)</button>
+            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1920" data-h="1080">1080p (1920×1080)</button>
+          </div>
+
+          {% for k in range(90, 102) %}
+          <input type="hidden" class="api layout-api" data-type="uint32" data-key="{{ k }}" onchange="valueChangedHandler(this)" />
+          {% endfor %}
+        </div>
+      </div>
+
       <div class="row">
         <div class="column column-20" style="background-color: #d7e5f0; margin-right: 2em;">
         </div>

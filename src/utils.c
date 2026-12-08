@@ -71,6 +71,25 @@ void write_flash_page(uint32_t target_addr, uint8_t *buffer) {
     restore_interrupts(ints);
 }
 
+typedef struct {
+    uint32_t magic_header;
+    uint32_t version;
+    uint8_t  force_mouse_boot_mode;
+    uint8_t  force_kbd_boot_protocol;
+    uint8_t  kbd_led_as_indicator;
+    uint8_t  hotkey_toggle;
+    uint8_t  enable_acceleration;
+    uint8_t  enforce_ports;
+    uint16_t jump_threshold;
+    output_t output[NUM_SCREENS];
+    uint8_t  _legacy_reserved;
+    uint8_t  right_edge_target[NUM_SCREENS];
+    uint8_t  _reserved;
+    uint32_t checksum;
+} config_v8_t;
+
+_Static_assert(offsetof(config_v8_t, checksum) == offsetof(config_t, layout_screens), "v8 config prefix mismatch");
+
 void load_config(device_t *state) {
     const config_t *config   = ADDR_CONFIG;
     config_t *running_config = &state->config;
@@ -90,9 +109,20 @@ void load_config(device_t *state) {
     /* We expect the config version to match exactly, to avoid erroneous values */
     bool version_fail = (running_config->version != CURRENT_CONFIG_VERSION);
 
-    /* On any condition failing, we fall back to default config */
-    if (magic_header_fail || checksum_fail || version_fail)
-        memcpy(running_config, &default_config, sizeof(config_t));
+    /* On any condition failing, check for a valid v8 config to migrate losslessly before falling back to defaults */
+    if (magic_header_fail || checksum_fail || version_fail) {
+        const config_v8_t *v8 = (const config_v8_t *)ADDR_CONFIG;
+        uint32_t v8_crc = calc_crc32((const uint8_t *)v8, offsetof(config_v8_t, checksum));
+
+        if (v8->magic_header == 0xB00B1E5 && v8->version == 8 && v8->checksum == v8_crc) {
+            memcpy(running_config, &default_config, sizeof(config_t));
+            memcpy(running_config, v8, offsetof(config_v8_t, checksum));
+            running_config->version = CURRENT_CONFIG_VERSION;
+            running_config->layout_mode = 0;
+        } else {
+            memcpy(running_config, &default_config, sizeof(config_t));
+        }
+    }
 }
 
 void save_config(device_t *state) {

@@ -49,3 +49,13 @@ typedef struct {
     uint8_t mouse_park_pos;    // Where the mouse goes after switch
     screensaver_t screensaver; // Screensaver parameters for this output
 } output_t;
+
+#define MAX_LAYOUT_SCREENS_PER_OUTPUT 3
+#define MAX_LAYOUT_SCREENS            6
+
+typedef struct {
+    int16_t  x; // Virtual 2D left coordinate
+    int16_t  y; // Virtual 2D top coordinate
+    uint16_t w; // Virtual 2D width (0 = unused)
+    uint16_t h; // Virtual 2D height (0 = unused)
+} screen_rect_t;

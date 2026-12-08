@@ -122,6 +122,18 @@ const I18N = {
     "Force Mouse Boot Mode": "Force Mouse Boot Mode",
     "Enable Acceleration": "Enable Acceleration",
     "Jump Threshold": "Jump Threshold",
+    "Enable 2D Window Layout": "Enable 2D Window Layout",
+    "tip_Enable 2D Window Layout": "Use the 2D Display Layout coordinates above instead of simple Left/Right/Top/Bottom switching.",
+    "layout_title": "Display Layout (Windows-style 2D)",
+    "layout_hint": "Drag screens to match their physical layout. Edges snap automatically; click any screen to edit size or rotate.",
+    "btn_layout_preset": "Preset (A1 + Vert A2 + B1)",
+    "btn_layout_reset": "Reset",
+    "btn_rotate": "Rotate 90°",
+    "lbl_width": "W",
+    "lbl_height": "H",
+    "lbl_size_presets": "Size presets:",
+    "preset_24_vert": "24\" Vertical (1080×1920)",
+    "preset_10_tab": "10\" Tablet (960×600)",
     "Keyboard": "Keyboard",
     "Force KBD Boot Protocol": "Force KBD Boot Protocol",
     "KBD LED as Indicator": "KBD LED as Indicator",
@@ -193,6 +205,18 @@ const I18N = {
     "Force Mouse Boot Mode": "强制鼠标 Boot 模式（兼容特殊鼠标）",
     "Enable Acceleration": "启用鼠标加速度",
     "Jump Threshold": "跨屏防误触阈值",
+    "Enable 2D Window Layout": "启用 2D 窗口布局（类似 Windows 显示设置）",
+    "tip_Enable 2D Window Layout": "开启后按上方 2D 窗口布局中的真实相对位置与尺寸进行四向跨屏映射；关闭则使用传统左右/上下模式。",
+    "layout_title": "窗口布局（2D 显示器排列）",
+    "layout_hint": "像 Windows 显示设置一样拖拽屏幕对齐物理位置（支持边缘自动磁吸），点击屏幕可改尺寸或旋转，保存配置后生效。",
+    "btn_layout_preset": "套用推荐布局 (A1+竖屏A2+B1)",
+    "btn_layout_reset": "重置排列",
+    "btn_rotate": "旋转 90°",
+    "lbl_width": "宽",
+    "lbl_height": "高",
+    "lbl_size_presets": "常用尺寸预设：",
+    "preset_24_vert": "24\" 竖屏 (1080×1920)",
+    "preset_10_tab": "10\" 平板 (960×600)",
     "Keyboard": "键盘设置",
     "Force KBD Boot Protocol": "强制键盘 Boot 协议（兼容特殊键盘）",
     "KBD LED as Indicator": "用键盘指示灯显示当前激活电脑",
@@ -442,3 +466,375 @@ async function saveHandler() {
 async function wipeConfigHandler() {
   await sendReport(packetType.wipeConfigMsg, [], true);
 }
+
+/* ==================================================== *
+ * 2D Visual Display Layout Editor
+ * ==================================================== */
+const DEFAULT_LAYOUT_RECTS = [
+  { id: 'A1', group: 'a', x: 0,    y: 100,  w: 2560, h: 1440 },
+  { id: 'A2', group: 'a', x: 2560, y: 0,    w: 1080, h: 1920 },
+  { id: 'A3', group: 'a', x: 3640, y: 100,  w: 1920, h: 1080 },
+  { id: 'B1', group: 'b', x: 1600, y: 1540, w: 960,  h: 600  },
+  { id: 'B2', group: 'b', x: 640,  y: 1540, w: 960,  h: 600  },
+  { id: 'B3', group: 'b', x: -320, y: 1540, w: 960,  h: 600  }
+];
+
+let layoutRects = DEFAULT_LAYOUT_RECTS.map(r => ({ ...r }));
+let selectedLayoutIdx = 0;
+let dragState = null;
+let frozenView = null;
+let layoutRenderPending = false;
+
+function packXY(x, y) {
+  const ix = Math.max(-30000, Math.min(30000, Math.round(x)));
+  const iy = Math.max(-30000, Math.min(30000, Math.round(y)));
+  return (((iy & 0xFFFF) << 16) | (ix & 0xFFFF)) >>> 0;
+}
+
+function unpackXY(u32) {
+  const v = Number(u32) >>> 0;
+  return { x: (v << 16) >> 16, y: (v >> 16) };
+}
+
+function packWH(w, h) {
+  const iw = Math.max(320, Math.min(10000, Math.round(w)));
+  const ih = Math.max(240, Math.min(10000, Math.round(h)));
+  return (((ih & 0xFFFF) << 16) | (iw & 0xFFFF)) >>> 0;
+}
+
+function unpackWH(u32) {
+  const v = Number(u32) >>> 0;
+  return { w: v & 0xFFFF, h: (v >>> 16) & 0xFFFF };
+}
+
+function getActiveLayoutIndices() {
+  const selA = document.querySelector('[data-key="11"]');
+  const selB = document.querySelector('[data-key="41"]');
+  const cntA = Math.min(3, Math.max(1, Number(selA && selA.value) || 2));
+  const cntB = Math.min(3, Math.max(1, Number(selB && selB.value) || 1));
+  const active = [];
+  for (let i = 0; i < cntA; i++) active.push(i);
+  for (let i = 0; i < cntB; i++) active.push(3 + i);
+  return active;
+}
+
+function syncLayoutToInputs() {
+  for (let i = 0; i < 6; i++) {
+    const r = layoutRects[i];
+    const elXY = document.querySelector(`[data-key="${90 + i * 2}"]`);
+    const elWH = document.querySelector(`[data-key="${91 + i * 2}"]`);
+    if (elXY) elXY.value = packXY(r.x, r.y);
+    if (elWH) elWH.value = packWH(r.w, r.h);
+  }
+}
+
+function syncInputsToLayout() {
+  for (let i = 0; i < 6; i++) {
+    const elXY = document.querySelector(`[data-key="${90 + i * 2}"]`);
+    const elWH = document.querySelector(`[data-key="${91 + i * 2}"]`);
+    if (elXY && elXY.value !== '') {
+      const xy = unpackXY(elXY.value);
+      layoutRects[i].x = xy.x;
+      layoutRects[i].y = xy.y;
+    }
+    if (elWH && elWH.value !== '') {
+      const wh = unpackWH(elWH.value);
+      if (wh.w >= 320 && wh.h >= 240) {
+        layoutRects[i].w = wh.w;
+        layoutRects[i].h = wh.h;
+      }
+    }
+  }
+  scheduleLayoutRender();
+}
+
+function computeCanvasView(activeIndices, canvas) {
+  if (frozenView)
+    return frozenView;
+
+  const cw = canvas.clientWidth || 640;
+  const ch = canvas.clientHeight || 280;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+  for (const idx of activeIndices) {
+    const r = layoutRects[idx];
+    if (r.x < minX) minX = r.x;
+    if (r.y < minY) minY = r.y;
+    if (r.x + r.w > maxX) maxX = r.x + r.w;
+    if (r.y + r.h > maxY) maxY = r.y + r.h;
+  }
+
+  const padWorld = 450;
+  const ww = Math.max(1000, (maxX - minX) + padWorld * 2);
+  const wh = Math.max(800, (maxY - minY) + padWorld * 2);
+  const scale = Math.min((cw - 24) / ww, (ch - 24) / wh);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  return { scale, originX: cw / 2 - cx * scale, originY: ch / 2 - cy * scale };
+}
+
+function updateInspectorUI() {
+  const active = getActiveLayoutIndices();
+  if (!active.includes(selectedLayoutIdx))
+    selectedLayoutIdx = active[0];
+
+  const r = layoutRects[selectedLayoutIdx];
+  const badge = document.getElementById('sel-screen-name');
+  if (badge) {
+    badge.textContent = r.id;
+    badge.className = `sel-badge group-${r.group}`;
+  }
+
+  const ix = document.getElementById('inp-rect-x');
+  const iy = document.getElementById('inp-rect-y');
+  const iw = document.getElementById('inp-rect-w');
+  const ih = document.getElementById('inp-rect-h');
+  if (ix && document.activeElement !== ix) ix.value = r.x;
+  if (iy && document.activeElement !== iy) iy.value = r.y;
+  if (iw && document.activeElement !== iw) iw.value = r.w;
+  if (ih && document.activeElement !== ih) ih.value = r.h;
+}
+
+function renderLayoutCanvas(guides = []) {
+  const canvas = document.getElementById('layout-canvas');
+  if (!canvas)
+    return;
+
+  const active = getActiveLayoutIndices();
+  if (!active.includes(selectedLayoutIdx))
+    selectedLayoutIdx = active[0];
+
+  const view = computeCanvasView(active, canvas);
+  const tip = document.getElementById('layout-drag-tip');
+  canvas.querySelectorAll('.layout-screen, .layout-guide').forEach(n => n.remove());
+
+  for (const g of guides) {
+    const line = document.createElement('div');
+    line.className = `layout-guide ${g.axis}`;
+    if (g.axis === 'v')
+      line.style.left = `${view.originX + g.val * view.scale}px`;
+    else
+      line.style.top = `${view.originY + g.val * view.scale}px`;
+    canvas.appendChild(line);
+  }
+
+  for (const idx of active) {
+    const r = layoutRects[idx];
+    const div = document.createElement('div');
+    div.className = `layout-screen group-${r.group}${idx === selectedLayoutIdx ? ' selected' : ''}`;
+    div.style.left   = `${view.originX + r.x * view.scale}px`;
+    div.style.top    = `${view.originY + r.y * view.scale}px`;
+    div.style.width  = `${Math.max(24, r.w * view.scale)}px`;
+    div.style.height = `${Math.max(20, r.h * view.scale)}px`;
+    div.innerHTML = `<span class="scr-title">${r.id}</span><span class="scr-dim">${r.w}×${r.h}</span>`;
+
+    div.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      selectedLayoutIdx = idx;
+      frozenView = computeCanvasView(active, canvas);
+      dragState = {
+        idx,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        origX: r.x,
+        origY: r.y,
+        pointerId: e.pointerId
+      };
+      if (div.setPointerCapture)
+        div.setPointerCapture(e.pointerId);
+      updateInspectorUI();
+      renderLayoutCanvas();
+    });
+
+    canvas.insertBefore(div, tip);
+  }
+
+  updateInspectorUI();
+}
+
+function scheduleLayoutRender() {
+  if (layoutRenderPending)
+    return;
+  layoutRenderPending = true;
+  requestAnimationFrame(() => {
+    layoutRenderPending = false;
+    renderLayoutCanvas();
+  });
+}
+
+function snapRectPosition(idx, rawX, rawY, scale) {
+  const r = layoutRects[idx];
+  const active = getActiveLayoutIndices();
+  const snapDist = 14 / scale;
+  let bestX = rawX, bestDx = snapDist;
+  let bestY = rawY, bestDy = snapDist;
+  let guideX = null, guideY = null;
+
+  for (const otherIdx of active) {
+    if (otherIdx === idx)
+      continue;
+    const o = layoutRects[otherIdx];
+    const xCandidates = [
+      { target: o.x, guide: o.x },
+      { target: o.x + o.w, guide: o.x + o.w },
+      { target: o.x - r.w, guide: o.x },
+      { target: o.x + o.w - r.w, guide: o.x + o.w }
+    ];
+    for (const c of xCandidates) {
+      const d = Math.abs(rawX - c.target);
+      if (d < bestDx) {
+        bestDx = d;
+        bestX = c.target;
+        guideX = c.guide;
+      }
+    }
+
+    const yCandidates = [
+      { target: o.y, guide: o.y },
+      { target: o.y + o.h, guide: o.y + o.h },
+      { target: o.y - r.h, guide: o.y },
+      { target: o.y + o.h - r.h, guide: o.y + o.h }
+    ];
+    for (const c of yCandidates) {
+      const d = Math.abs(rawY - c.target);
+      if (d < bestDy) {
+        bestDy = d;
+        bestY = c.target;
+        guideY = c.guide;
+      }
+    }
+  }
+
+  const guides = [];
+  if (guideX !== null) guides.push({ axis: 'v', val: guideX });
+  if (guideY !== null) guides.push({ axis: 'h', val: guideY });
+
+  return {
+    x: Math.max(-30000, Math.min(30000, Math.round(bestX))),
+    y: Math.max(-30000, Math.min(30000, Math.round(bestY))),
+    guides
+  };
+}
+
+function applyPresetLayout() {
+  layoutRects = DEFAULT_LAYOUT_RECTS.map(r => ({ ...r }));
+  const selA = document.querySelector('[data-key="11"]');
+  const selB = document.querySelector('[data-key="41"]');
+  const chk2D = document.querySelector('[data-key="84"]');
+  if (selA) selA.value = '2';
+  if (selB) selB.value = '1';
+  if (chk2D) chk2D.checked = true;
+  selectedLayoutIdx = 0;
+  frozenView = null;
+  syncLayoutToInputs();
+  renderLayoutCanvas();
+}
+
+function initLayoutEditor() {
+  syncLayoutToInputs();
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragState || !frozenView)
+      return;
+    const rawX = dragState.origX + (e.clientX - dragState.startClientX) / frozenView.scale;
+    const rawY = dragState.origY + (e.clientY - dragState.startClientY) / frozenView.scale;
+    const snapped = snapRectPosition(dragState.idx, rawX, rawY, frozenView.scale);
+    layoutRects[dragState.idx].x = snapped.x;
+    layoutRects[dragState.idx].y = snapped.y;
+
+    const tip = document.getElementById('layout-drag-tip');
+    if (tip) {
+      const r = layoutRects[dragState.idx];
+      tip.textContent = `${r.id}: (${r.x}, ${r.y}) ${r.w}×${r.h}`;
+      tip.style.display = 'block';
+    }
+
+    syncLayoutToInputs();
+    renderLayoutCanvas(snapped.guides);
+  });
+
+  const endDrag = () => {
+    if (!dragState)
+      return;
+    dragState = null;
+    frozenView = null;
+    const tip = document.getElementById('layout-drag-tip');
+    if (tip) tip.style.display = 'none';
+    renderLayoutCanvas();
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  document.querySelectorAll('.layout-api').forEach(el => {
+    el.addEventListener('input', syncInputsToLayout);
+  });
+
+  ['11', '41'].forEach(k => {
+    const sel = document.querySelector(`[data-key="${k}"]`);
+    if (sel) {
+      sel.addEventListener('change', () => scheduleLayoutRender());
+      sel.addEventListener('input', () => scheduleLayoutRender());
+    }
+  });
+
+  const bindNum = (id, field, minVal, maxVal) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const apply = (clampInput) => {
+      if (el.value === '' || el.value === '-') return;
+      const n = Math.round(Number(el.value));
+      if (Number.isNaN(n)) return;
+      if (!clampInput && (n < minVal || n > maxVal)) return;
+      const clamped = Math.max(minVal, Math.min(maxVal, n));
+      if (clampInput) el.value = clamped;
+      layoutRects[selectedLayoutIdx][field] = clamped;
+      syncLayoutToInputs();
+      renderLayoutCanvas();
+    };
+    el.addEventListener('input', () => apply(false));
+    el.addEventListener('change', () => apply(true));
+  };
+  bindNum('inp-rect-x', 'x', -30000, 30000);
+  bindNum('inp-rect-y', 'y', -30000, 30000);
+  bindNum('inp-rect-w', 'w', 320, 10000);
+  bindNum('inp-rect-h', 'h', 240, 10000);
+
+  const btnRotate = document.getElementById('btnRotateScreen');
+  if (btnRotate) {
+    btnRotate.addEventListener('click', () => {
+      const r = layoutRects[selectedLayoutIdx];
+      const tmp = r.w;
+      r.w = r.h;
+      r.h = tmp;
+      syncLayoutToInputs();
+      renderLayoutCanvas();
+    });
+  }
+
+  document.querySelectorAll('.size-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      layoutRects[selectedLayoutIdx].w = Number(btn.getAttribute('data-w'));
+      layoutRects[selectedLayoutIdx].h = Number(btn.getAttribute('data-h'));
+      syncLayoutToInputs();
+      renderLayoutCanvas();
+    });
+  });
+
+  const btnPreset = document.getElementById('btnLayoutPreset');
+  if (btnPreset) btnPreset.addEventListener('click', applyPresetLayout);
+
+  const btnReset = document.getElementById('btnLayoutReset');
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      layoutRects = DEFAULT_LAYOUT_RECTS.map(r => ({ ...r }));
+      frozenView = null;
+      syncLayoutToInputs();
+      renderLayoutCanvas();
+    });
+  }
+
+  window.addEventListener('resize', () => scheduleLayoutRender());
+  renderLayoutCanvas();
+}
+
+window.addEventListener('load', initLayoutEditor);

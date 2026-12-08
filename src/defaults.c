@@ -63,5 +63,13 @@ const config_t default_config = {
     .jump_threshold = JUMP_THRESHOLD,
     ._legacy_reserved = 0,
     .right_edge_target = { EDGE_TARGET_DEFAULT, EDGE_TARGET_DEFAULT },
-    ._reserved = 0,
+    .layout_mode = 0,
+    .layout_screens = {
+        { .x = 0,     .y = 100,  .w = 2560, .h = 1440 }, // A1 (27" 2K)
+        { .x = 2560,  .y = 0,    .w = 1080, .h = 1920 }, // A2 (24" vertical)
+        { .x = 3640,  .y = 100,  .w = 1920, .h = 1080 }, // A3
+        { .x = 1600,  .y = 1540, .w = 960,  .h = 600  }, // B1 (10" tablet below A1, left of A2)
+        { .x = 640,   .y = 1540, .w = 960,  .h = 600  }, // B2
+        { .x = -320,  .y = 1540, .w = 960,  .h = 600  }, // B3
+    },
 };

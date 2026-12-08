@@ -68,6 +68,21 @@ const field_map_t api_field_map[] = {
     { 80, true,  UINT8,  1, offsetof(device_t, keyboard_connected) },
     { 81, true,  UINT8,  1, offsetof(device_t, switch_lock) },
     { 82, true,  UINT8,  1, offsetof(device_t, relative_mouse) },
+
+    /* 2D Window Layout */
+    { 84,  false, UINT8,  1, offsetof(device_t, config.layout_mode) },
+    { 90,  false, UINT32, 4, offsetof(device_t, config.layout_screens[0].x) },
+    { 91,  false, UINT32, 4, offsetof(device_t, config.layout_screens[0].w) },
+    { 92,  false, UINT32, 4, offsetof(device_t, config.layout_screens[1].x) },
+    { 93,  false, UINT32, 4, offsetof(device_t, config.layout_screens[1].w) },
+    { 94,  false, UINT32, 4, offsetof(device_t, config.layout_screens[2].x) },
+    { 95,  false, UINT32, 4, offsetof(device_t, config.layout_screens[2].w) },
+    { 96,  false, UINT32, 4, offsetof(device_t, config.layout_screens[3].x) },
+    { 97,  false, UINT32, 4, offsetof(device_t, config.layout_screens[3].w) },
+    { 98,  false, UINT32, 4, offsetof(device_t, config.layout_screens[4].x) },
+    { 99,  false, UINT32, 4, offsetof(device_t, config.layout_screens[4].w) },
+    { 100, false, UINT32, 4, offsetof(device_t, config.layout_screens[5].x) },
+    { 101, false, UINT32, 4, offsetof(device_t, config.layout_screens[5].w) },
 };
 
 const field_map_t* get_field_map_entry(uint32_t index) {

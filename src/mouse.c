@@ -20,6 +20,157 @@ static inline bool is_vertical_layout(const output_t *output) {
     return (output->pos == TOP || output->pos == BOTTOM);
 }
 
+static inline int32_t clamp_coord(int32_t v) {
+    if (v < MIN_SCREEN_COORD)
+        return MIN_SCREEN_COORD;
+    if (v > MAX_SCREEN_COORD)
+        return MAX_SCREEN_COORD;
+    return v;
+}
+
+static inline const screen_rect_t *get_layout_rect(const device_t *state, int out_idx, uint32_t screen_idx) {
+    if (out_idx < 0 || out_idx >= NUM_SCREENS || screen_idx < 1 || screen_idx > MAX_LAYOUT_SCREENS_PER_OUTPUT)
+        return NULL;
+
+    return &state->config.layout_screens[out_idx * MAX_LAYOUT_SCREENS_PER_OUTPUT + (screen_idx - 1)];
+}
+
+static inline bool is_layout_screen_active(const device_t *state, int out_idx, uint32_t screen_idx) {
+    if (out_idx < 0 || out_idx >= NUM_SCREENS || screen_idx < 1
+        || screen_idx > state->config.output[out_idx].screen_count
+        || screen_idx > MAX_LAYOUT_SCREENS_PER_OUTPUT)
+        return false;
+
+    const screen_rect_t *r = get_layout_rect(state, out_idx, screen_idx);
+    return (r != NULL && r->w > 0 && r->h > 0);
+}
+
+static inline bool is_2d_layout_active(const device_t *state) {
+    return (state->config.layout_mode == 1
+            && is_layout_screen_active(state, OUTPUT_A, 1)
+            && is_layout_screen_active(state, OUTPUT_B, 1));
+}
+
+static bool find_layout_neighbor(const device_t *state, int src_out, uint32_t src_screen,
+                                 enum screen_pos_e direction, int pos_x, int pos_y,
+                                 int *dst_out, uint32_t *dst_screen, int16_t *dst_x, int16_t *dst_y) {
+    const screen_rect_t *src = get_layout_rect(state, src_out, src_screen);
+    if (src == NULL || src->w == 0 || src->h == 0)
+        return false;
+
+    if (direction != LEFT && direction != RIGHT && direction != TOP && direction != BOTTOM)
+        return false;
+
+    int32_t wx = (int32_t)src->x + ((int32_t)clamp_coord(pos_x) * (int32_t)src->w) / MAX_SCREEN_COORD;
+    int32_t wy = (int32_t)src->y + ((int32_t)clamp_coord(pos_y) * (int32_t)src->h) / MAX_SCREEN_COORD;
+
+    const int32_t neg_tol         = 120;
+    const int32_t max_gap         = 400;
+    const int32_t cross_exact_tol = 40;
+    const int32_t cross_corner_tol = 320;
+
+    int best_out = -1;
+    uint32_t best_screen = 1;
+    const screen_rect_t *best_rect = NULL;
+    int best_tier = 99;
+    int32_t best_abs_gap = INT32_MAX;
+    int32_t best_cross_dist = INT32_MAX;
+
+    for (int o = 0; o < NUM_SCREENS; o++) {
+        uint32_t max_s = state->config.output[o].screen_count;
+        if (max_s > MAX_LAYOUT_SCREENS_PER_OUTPUT)
+            max_s = MAX_LAYOUT_SCREENS_PER_OUTPUT;
+
+        for (uint32_t s = 1; s <= max_s; s++) {
+            if (o == src_out && s == src_screen)
+                continue;
+
+            const screen_rect_t *cand = get_layout_rect(state, o, s);
+            if (cand == NULL || cand->w == 0 || cand->h == 0)
+                continue;
+
+            int32_t gap = 0;
+            int32_t cross = 0;
+            int32_t c_lo = 0;
+            int32_t c_hi = 0;
+
+            if (direction == RIGHT) {
+                gap = (int32_t)cand->x - ((int32_t)src->x + (int32_t)src->w);
+                cross = wy;
+                c_lo = cand->y;
+                c_hi = (int32_t)cand->y + (int32_t)cand->h;
+            } else if (direction == LEFT) {
+                gap = (int32_t)src->x - ((int32_t)cand->x + (int32_t)cand->w);
+                cross = wy;
+                c_lo = cand->y;
+                c_hi = (int32_t)cand->y + (int32_t)cand->h;
+            } else if (direction == BOTTOM) {
+                gap = (int32_t)cand->y - ((int32_t)src->y + (int32_t)src->h);
+                cross = wx;
+                c_lo = cand->x;
+                c_hi = (int32_t)cand->x + (int32_t)cand->w;
+            } else { /* TOP */
+                gap = (int32_t)src->y - ((int32_t)cand->y + (int32_t)cand->h);
+                cross = wx;
+                c_lo = cand->x;
+                c_hi = (int32_t)cand->x + (int32_t)cand->w;
+            }
+
+            if (gap < -neg_tol || gap > max_gap)
+                continue;
+
+            int32_t cross_dist = 0;
+            if (cross < c_lo)
+                cross_dist = c_lo - cross;
+            else if (cross > c_hi)
+                cross_dist = cross - c_hi;
+
+            if (cross_dist > cross_corner_tol)
+                continue;
+
+            int tier = (cross_dist == 0) ? 0 : (cross_dist <= cross_exact_tol ? 1 : 2);
+            int32_t abs_gap = (gap < 0) ? -gap : gap;
+
+            if (tier < best_tier
+                || (tier == best_tier && abs_gap < best_abs_gap)
+                || (tier == best_tier && abs_gap == best_abs_gap && cross_dist < best_cross_dist)) {
+                best_tier = tier;
+                best_abs_gap = abs_gap;
+                best_cross_dist = cross_dist;
+                best_out = o;
+                best_screen = s;
+                best_rect = cand;
+            }
+        }
+    }
+
+    if (best_rect == NULL)
+        return false;
+
+    if (dst_out)
+        *dst_out = best_out;
+    if (dst_screen)
+        *dst_screen = best_screen;
+
+    if (dst_x && dst_y) {
+        if (direction == RIGHT) {
+            *dst_x = MIN_SCREEN_COORD;
+            *dst_y = (int16_t)clamp_coord(((wy - (int32_t)best_rect->y) * MAX_SCREEN_COORD) / (int32_t)best_rect->h);
+        } else if (direction == LEFT) {
+            *dst_x = MAX_SCREEN_COORD;
+            *dst_y = (int16_t)clamp_coord(((wy - (int32_t)best_rect->y) * MAX_SCREEN_COORD) / (int32_t)best_rect->h);
+        } else if (direction == BOTTOM) {
+            *dst_y = MIN_SCREEN_COORD;
+            *dst_x = (int16_t)clamp_coord(((wx - (int32_t)best_rect->x) * MAX_SCREEN_COORD) / (int32_t)best_rect->w);
+        } else { /* TOP */
+            *dst_y = MAX_SCREEN_COORD;
+            *dst_x = (int16_t)clamp_coord(((wx - (int32_t)best_rect->x) * MAX_SCREEN_COORD) / (int32_t)best_rect->w);
+        }
+    }
+
+    return true;
+}
+
 static inline bool parse_edge_target(uint8_t target, int *out_idx, uint32_t *screen_idx) {
     switch (target) {
         case EDGE_TARGET_A1: *out_idx = OUTPUT_A; *screen_idx = 1; return true;
@@ -84,6 +235,65 @@ uint16_t get_jump_threshold(output_t *output, enum screen_pos_e direction) {
 
 /* Check if our upcoming mouse movement would result in having to switch outputs */
 enum screen_pos_e is_screen_switch_needed(output_t *output, int pos_x, int offset_x, int pos_y, int offset_y) {
+    if (is_2d_layout_active(&global_state)) {
+        enum screen_pos_e h_dir = NONE;
+        enum screen_pos_e v_dir = NONE;
+        int32_t h_over = 0;
+        int32_t v_over = 0;
+
+        if (offset_x < 0 && pos_x + offset_x < MIN_SCREEN_COORD) {
+            int dst_out = 0;
+            if (find_layout_neighbor(&global_state, output->number, output->screen_index, LEFT, pos_x, pos_y, &dst_out, NULL, NULL, NULL)) {
+                int32_t th = (dst_out != (int)output->number) ? global_state.config.jump_threshold : 0;
+                int32_t over = MIN_SCREEN_COORD - (pos_x + offset_x);
+                if (over > th) {
+                    h_dir = LEFT;
+                    h_over = over - th;
+                }
+            }
+        } else if (offset_x > 0 && pos_x + offset_x > MAX_SCREEN_COORD) {
+            int dst_out = 0;
+            if (find_layout_neighbor(&global_state, output->number, output->screen_index, RIGHT, pos_x, pos_y, &dst_out, NULL, NULL, NULL)) {
+                int32_t th = (dst_out != (int)output->number) ? global_state.config.jump_threshold : 0;
+                int32_t over = (pos_x + offset_x) - MAX_SCREEN_COORD;
+                if (over > th) {
+                    h_dir = RIGHT;
+                    h_over = over - th;
+                }
+            }
+        }
+
+        if (offset_y < 0 && pos_y + offset_y < MIN_SCREEN_COORD) {
+            int dst_out = 0;
+            if (find_layout_neighbor(&global_state, output->number, output->screen_index, TOP, pos_x, pos_y, &dst_out, NULL, NULL, NULL)) {
+                int32_t th = (dst_out != (int)output->number) ? global_state.config.jump_threshold : 0;
+                int32_t over = MIN_SCREEN_COORD - (pos_y + offset_y);
+                if (over > th) {
+                    v_dir = TOP;
+                    v_over = over - th;
+                }
+            }
+        } else if (offset_y > 0 && pos_y + offset_y > MAX_SCREEN_COORD) {
+            int dst_out = 0;
+            if (find_layout_neighbor(&global_state, output->number, output->screen_index, BOTTOM, pos_x, pos_y, &dst_out, NULL, NULL, NULL)) {
+                int32_t th = (dst_out != (int)output->number) ? global_state.config.jump_threshold : 0;
+                int32_t over = (pos_y + offset_y) - MAX_SCREEN_COORD;
+                if (over > th) {
+                    v_dir = BOTTOM;
+                    v_over = over - th;
+                }
+            }
+        }
+
+        if (h_dir != NONE && v_dir != NONE)
+            return (h_over >= v_over) ? h_dir : v_dir;
+        if (h_dir != NONE)
+            return h_dir;
+        if (v_dir != NONE)
+            return v_dir;
+        return NONE;
+    }
+
     if (is_vertical_layout(output)) {
         bool has_right_custom = get_custom_right_edge_target(output, NULL, NULL);
         bool hit_right = (offset_x > 0
@@ -213,8 +423,22 @@ enum screen_pos_e update_mouse_position(device_t *state, mouse_values_t *values)
 
     /* Calculate movement */
     float acceleration_factor = calculate_mouse_acceleration_factor(values->move_x, values->move_y);
-    int offset_x = round(values->move_x * acceleration_factor * (current->speed_x >> reduce_speed));
-    int offset_y = round(values->move_y * acceleration_factor * (current->speed_y >> reduce_speed));
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
+    if (is_2d_layout_active(state) && current->screen_index > 1) {
+        const screen_rect_t *m1 = get_layout_rect(state, state->active_output, 1);
+        const screen_rect_t *mc = get_layout_rect(state, state->active_output, current->screen_index);
+        if (m1 != NULL && mc != NULL && m1->w > 0 && m1->h > 0 && mc->w > 0 && mc->h > 0) {
+            scale_x = (float)m1->w / (float)mc->w;
+            scale_y = (float)m1->h / (float)mc->h;
+            if (scale_x < 0.25f) scale_x = 0.25f;
+            if (scale_x > 4.0f)  scale_x = 4.0f;
+            if (scale_y < 0.25f) scale_y = 0.25f;
+            if (scale_y > 4.0f)  scale_y = 4.0f;
+        }
+    }
+    int offset_x = round(values->move_x * acceleration_factor * (current->speed_x >> reduce_speed) * scale_x);
+    int offset_y = round(values->move_y * acceleration_factor * (current->speed_y >> reduce_speed) * scale_y);
 
     /* Determine if our upcoming movement would stay within the screen */
     enum screen_pos_e switch_direction = is_screen_switch_needed(
@@ -272,6 +496,276 @@ int16_t scale_coordinate(int screen_from, int screen_to, int16_t coord, device_t
 }
 
 void switch_virtual_desktop_macos(device_t *state, int direction);
+
+static void enter_windows_screen_2d(device_t *state, int dst_out, uint32_t dst_screen, int16_t dst_x, int16_t dst_y) {
+    const screen_rect_t *m1 = get_layout_rect(state, dst_out, 1);
+    const screen_rect_t *m2 = get_layout_rect(state, dst_out, dst_screen);
+    output_t *to            = &state->config.output[dst_out];
+
+    if (m1 == NULL || m2 == NULL || m1->w == 0 || m1->h == 0 || m2->w == 0 || m2->h == 0) {
+        mouse_report_t fallback_edge = {.x = MAX_SCREEN_COORD, .y = 16000, .mode = ABSOLUTE, .buttons = state->mouse_buttons};
+        mouse_report_t fallback_step = {.x = 50, .y = 0, .mode = RELATIVE, .buttons = 0};
+        output_mouse_report(&fallback_edge, state);
+        for (int i = 0; i < 4; i++)
+            output_mouse_report(&fallback_step, state);
+        return;
+    }
+
+    int32_t target_wx = (int32_t)m2->x + ((int32_t)clamp_coord(dst_x) * (int32_t)m2->w) / MAX_SCREEN_COORD;
+    int32_t target_wy = (int32_t)m2->y + ((int32_t)clamp_coord(dst_y) * (int32_t)m2->h) / MAX_SCREEN_COORD;
+
+    int32_t m1_r = (int32_t)m1->x + (int32_t)m1->w;
+    int32_t m1_b = (int32_t)m1->y + (int32_t)m1->h;
+    int32_t m2_r = (int32_t)m2->x + (int32_t)m2->w;
+    int32_t m2_b = (int32_t)m2->y + (int32_t)m2->h;
+
+    enum screen_pos_e rel_side = NONE;
+    if ((int32_t)m2->x >= m1_r - 120)
+        rel_side = RIGHT;
+    else if (m2_r <= (int32_t)m1->x + 120)
+        rel_side = LEFT;
+    else if ((int32_t)m2->y >= m1_b - 120)
+        rel_side = BOTTOM;
+    else if (m2_b <= (int32_t)m1->y + 120)
+        rel_side = TOP;
+    else {
+        int32_t dx2 = ((int32_t)m2->x * 2 + (int32_t)m2->w) - ((int32_t)m1->x * 2 + (int32_t)m1->w);
+        int32_t dy2 = ((int32_t)m2->y * 2 + (int32_t)m2->h) - ((int32_t)m1->y * 2 + (int32_t)m1->h);
+        int32_t adx = (dx2 < 0) ? -dx2 : dx2;
+        int32_t ady = (dy2 < 0) ? -dy2 : dy2;
+        if (adx >= ady)
+            rel_side = (dx2 >= 0) ? RIGHT : LEFT;
+        else
+            rel_side = (dy2 >= 0) ? BOTTOM : TOP;
+    }
+
+    if (rel_side == RIGHT || rel_side == LEFT) {
+        int32_t ov_top = ((int32_t)m1->y > (int32_t)m2->y) ? (int32_t)m1->y : (int32_t)m2->y;
+        int32_t ov_bot = (m1_b < m2_b) ? m1_b : m2_b;
+        if (ov_top >= ov_bot) {
+            ov_top = (int32_t)m1->y;
+            ov_bot = m1_b;
+        }
+
+        int32_t margin = (int32_t)m1->h / 24;
+        if (margin < 30) margin = 30;
+        int32_t safe_top = ov_top + margin;
+        int32_t safe_bot = ov_bot - margin;
+        if (safe_top > safe_bot) {
+            safe_top = (ov_top + ov_bot) / 2;
+            safe_bot = safe_top;
+        }
+
+        int32_t bridge_wy = target_wy;
+        if (bridge_wy < safe_top) bridge_wy = safe_top;
+        if (bridge_wy > safe_bot) bridge_wy = safe_bot;
+
+        int32_t bridge_abs_y = clamp_coord(((bridge_wy - (int32_t)m1->y) * MAX_SCREEN_COORD) / (int32_t)m1->h);
+        if (bridge_abs_y < 1000) bridge_abs_y = 1000;
+        if (bridge_abs_y > 31000) bridge_abs_y = 31000;
+
+        mouse_report_t edge_pos = {
+            .x       = (rel_side == RIGHT) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD,
+            .y       = (int16_t)bridge_abs_y,
+            .mode    = ABSOLUTE,
+            .buttons = state->mouse_buttons,
+        };
+        mouse_report_t step_cross = {
+            .x       = (rel_side == RIGHT) ? 50 : -50,
+            .y       = 0,
+            .mode    = RELATIVE,
+            .buttons = 0,
+        };
+
+        output_mouse_report(&edge_pos, state);
+        for (int i = 0; i < 4; i++)
+            output_mouse_report(&step_cross, state);
+
+        int32_t delta_wy = target_wy - bridge_wy;
+        if (delta_wy != 0) {
+            int32_t spd_y = (to->speed_y > 0) ? to->speed_y : 16;
+            int32_t rel_y = (int32_t)(((int64_t)delta_wy * MAX_SCREEN_COORD) / ((int64_t)m1->h * spd_y));
+            if (rel_y < -1200) rel_y = -1200;
+            if (rel_y > 1200)  rel_y = 1200;
+
+            int steps = 0;
+            while (rel_y != 0 && steps < 30) {
+                int16_t chunk = (rel_y > 40) ? 40 : ((rel_y < -40) ? -40 : (int16_t)rel_y);
+                mouse_report_t adj = {.x = 0, .y = chunk, .mode = RELATIVE, .buttons = 0};
+                output_mouse_report(&adj, state);
+                rel_y -= chunk;
+                steps++;
+            }
+        }
+    } else {
+        int32_t ov_left  = ((int32_t)m1->x > (int32_t)m2->x) ? (int32_t)m1->x : (int32_t)m2->x;
+        int32_t ov_right = (m1_r < m2_r) ? m1_r : m2_r;
+        if (ov_left >= ov_right) {
+            ov_left = (int32_t)m1->x;
+            ov_right = m1_r;
+        }
+
+        int32_t margin = (int32_t)m1->w / 24;
+        if (margin < 30) margin = 30;
+        int32_t safe_left  = ov_left + margin;
+        int32_t safe_right = ov_right - margin;
+        if (safe_left > safe_right) {
+            safe_left = (ov_left + ov_right) / 2;
+            safe_right = safe_left;
+        }
+
+        int32_t bridge_wx = target_wx;
+        if (bridge_wx < safe_left) bridge_wx = safe_left;
+        if (bridge_wx > safe_right) bridge_wx = safe_right;
+
+        int32_t bridge_abs_x = clamp_coord(((bridge_wx - (int32_t)m1->x) * MAX_SCREEN_COORD) / (int32_t)m1->w);
+        if (bridge_abs_x < 1000) bridge_abs_x = 1000;
+        if (bridge_abs_x > 31000) bridge_abs_x = 31000;
+
+        mouse_report_t edge_pos = {
+            .x       = (int16_t)bridge_abs_x,
+            .y       = (rel_side == BOTTOM) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD,
+            .mode    = ABSOLUTE,
+            .buttons = state->mouse_buttons,
+        };
+        mouse_report_t step_cross = {
+            .x       = 0,
+            .y       = (rel_side == BOTTOM) ? 50 : -50,
+            .mode    = RELATIVE,
+            .buttons = 0,
+        };
+
+        output_mouse_report(&edge_pos, state);
+        for (int i = 0; i < 4; i++)
+            output_mouse_report(&step_cross, state);
+
+        int32_t delta_wx = target_wx - bridge_wx;
+        if (delta_wx != 0) {
+            int32_t spd_x = (to->speed_x > 0) ? to->speed_x : 16;
+            int32_t rel_x = (int32_t)(((int64_t)delta_wx * MAX_SCREEN_COORD) / ((int64_t)m1->w * spd_x));
+            if (rel_x < -1200) rel_x = -1200;
+            if (rel_x > 1200)  rel_x = 1200;
+
+            int steps = 0;
+            while (rel_x != 0 && steps < 30) {
+                int16_t chunk = (rel_x > 40) ? 40 : ((rel_x < -40) ? -40 : (int16_t)rel_x);
+                mouse_report_t adj = {.x = chunk, .y = 0, .mode = RELATIVE, .buttons = 0};
+                output_mouse_report(&adj, state);
+                rel_x -= chunk;
+                steps++;
+            }
+        }
+    }
+}
+
+static void do_screen_switch_2d(device_t *state, int direction) {
+    output_t *output = &state->config.output[state->active_output];
+    int dst_out = 0;
+    uint32_t dst_screen = 1;
+    int16_t dst_x = 0;
+    int16_t dst_y = 0;
+
+    if (!find_layout_neighbor(state, state->active_output, output->screen_index, direction,
+                              state->pointer_x, state->pointer_y, &dst_out, &dst_screen, &dst_x, &dst_y))
+        return;
+
+    if (dst_out != (int)state->active_output) {
+        if (state->mouse_buttons)
+            return;
+
+        uint8_t *mouse_park_pos = &output->mouse_park_pos;
+        int16_t park_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD :
+                         (*mouse_park_pos == 1) ? MAX_SCREEN_COORD :
+                                                  state->pointer_y;
+        int16_t park_x = (direction == TOP || direction == BOTTOM)
+                             ? ((*mouse_park_pos == 3) ? state->pointer_x : MAX_SCREEN_COORD)
+                             : MAX_SCREEN_COORD;
+
+        mouse_report_t hidden_pointer = {.y = park_y, .x = park_x};
+        output_mouse_report(&hidden_pointer, state);
+
+        output->screen_index = 1;
+        state->relative_mouse = false;
+        set_active_output(state, dst_out);
+
+        output_t *to = &state->config.output[dst_out];
+        to->screen_index = dst_screen;
+
+        if (dst_screen >= 2) {
+            if (direction == RIGHT)       dst_x = MAX_SCREEN_COORD / 16;
+            else if (direction == LEFT)   dst_x = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 16);
+            else if (direction == BOTTOM) dst_y = MAX_SCREEN_COORD / 16;
+            else if (direction == TOP)    dst_y = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 16);
+
+            state->pointer_x = dst_x;
+            state->pointer_y = dst_y;
+
+            if (to->os == WINDOWS) {
+                enter_windows_screen_2d(state, dst_out, dst_screen, dst_x, dst_y);
+                state->relative_mouse = true;
+            } else if (to->os == MACOS) {
+                const screen_rect_t *m1 = get_layout_rect(state, dst_out, 1);
+                const screen_rect_t *m2 = get_layout_rect(state, dst_out, dst_screen);
+                int mac_dir = (m1 && m2 && m2->x < m1->x) ? LEFT : RIGHT;
+                switch_virtual_desktop_macos(state, mac_dir);
+            }
+        } else {
+            state->relative_mouse = false;
+            state->pointer_x = dst_x;
+            state->pointer_y = dst_y;
+
+            if (to->os == CHROMEOS) {
+                mouse_report_t pin_to_edge = {.mode = RELATIVE};
+                if (direction == TOP || direction == BOTTOM)
+                    pin_to_edge.y = (direction == TOP) ? MAX_SCREEN_COORD : -MAX_SCREEN_COORD;
+                else
+                    pin_to_edge.x = (direction == LEFT) ? MAX_SCREEN_COORD : -MAX_SCREEN_COORD;
+                output_mouse_report(&pin_to_edge, state);
+            } else {
+                mouse_report_t entry_pos = {
+                    .x       = dst_x,
+                    .y       = dst_y,
+                    .mode    = ABSOLUTE,
+                    .buttons = state->mouse_buttons,
+                };
+                output_mouse_report(&entry_pos, state);
+            }
+        }
+    } else {
+        if (direction == RIGHT)       dst_x = MAX_SCREEN_COORD / 64;
+        else if (direction == LEFT)   dst_x = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 64);
+        else if (direction == BOTTOM) dst_y = MAX_SCREEN_COORD / 64;
+        else if (direction == TOP)    dst_y = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 64);
+
+        output->screen_index = dst_screen;
+        state->pointer_x = dst_x;
+        state->pointer_y = dst_y;
+
+        if (output->os == WINDOWS) {
+            state->relative_mouse = (dst_screen > 1);
+            if (dst_screen == 1) {
+                mouse_report_t entry_pos = {
+                    .x       = dst_x,
+                    .y       = dst_y,
+                    .mode    = ABSOLUTE,
+                    .buttons = state->mouse_buttons,
+                };
+                output_mouse_report(&entry_pos, state);
+            } else {
+                mouse_report_t nudge = {
+                    .x       = (direction == RIGHT) ? 20 : ((direction == LEFT) ? -20 : 0),
+                    .y       = (direction == BOTTOM) ? 20 : ((direction == TOP) ? -20 : 0),
+                    .mode    = RELATIVE,
+                    .buttons = 0,
+                };
+                for (int i = 0; i < 2; i++)
+                    output_mouse_report(&nudge, state);
+            }
+        } else if (output->os == MACOS) {
+            switch_virtual_desktop_macos(state, direction);
+        }
+    }
+}
 
 static void enter_windows_screen2(device_t *state, int16_t entry_y) {
     /* Clamp Y away from Windows 6px sticky corners, then nudge right across the monitor boundary into screen 2. */
@@ -432,6 +926,11 @@ void do_screen_switch(device_t *state, int direction) {
     /* No switching allowed if explicitly disabled or in gaming mode */
     if (state->switch_lock || state->gaming_mode)
         return;
+
+    if (is_2d_layout_active(state)) {
+        do_screen_switch_2d(state, direction);
+        return;
+    }
 
     if (direction == RIGHT) {
         int target_out = 0;
