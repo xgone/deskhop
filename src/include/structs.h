@@ -161,11 +161,12 @@ typedef struct {
 } task_t;
 
 enum os_type_e {
-    LINUX   = 1,
-    MACOS   = 2,
-    WINDOWS = 3,
-    ANDROID = 4,
-    OTHER   = 255,
+    LINUX    = 1,
+    MACOS    = 2,
+    WINDOWS  = 3,
+    ANDROID  = 4,
+    CHROMEOS = 5, /* Hides cursor for absolute pointers, so always send relative */
+    OTHER    = 255,
 };
 
 enum screen_pos_e {
