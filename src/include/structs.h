@@ -80,7 +80,8 @@ typedef struct {
     uint16_t jump_threshold;
 
     output_t output[NUM_SCREENS];
-    uint32_t _reserved;
+    uint8_t  vertical_screen2_split; // 0=disabled, 1..95=X% split to jump directly to upper PC's screen 2
+    uint8_t  _reserved[3];
 
     // Keep checksum at the end of the struct
     uint32_t checksum;

@@ -1617,6 +1617,40 @@ img {
 
 
   
+  <div class="clearfix">
+    <form>
+      
+<label class="label-inline" data-i18n="Vertical Screen 2 Split (%)" data-i18n-suffix="=" data-i18n-title="tip_Vertical Screen 2 Split (%)"> Vertical Screen 2 Split (%)=</label>
+
+
+      
+<input class="input-inline" type="number" name="aInput83" data-type="uint8" data-key="83"
+  onchange="valueChangedHandler(this)"
+
+        readonly oninput="this.form.aRange83.value=this.value" />
+
+      
+<input class="range api" type="range" name="aRange83" data-type="uint8" data-key="83"
+  onchange="valueChangedHandler(this)"
+
+        min="0" max="95" oninput="this.form.aInput83.value=this.value" />
+    </form>
+
+  </div>
+
+  
+
+            
+              
+
+
+
+
+
+
+
+
+  
     
 <label class="" data-i18n="Keyboard" data-i18n-title="tip_Keyboard"> Keyboard</label>
 
@@ -1877,6 +1911,8 @@ const I18N = {
     "Force Mouse Boot Mode": "Force Mouse Boot Mode",
     "Enable Acceleration": "Enable Acceleration",
     "Jump Threshold": "Jump Threshold",
+    "Vertical Screen 2 Split (%)": "Vertical Screen 2 Split (%)",
+    "tip_Vertical Screen 2 Split (%)": "0=Off. When switching up from the bottom screen, crossing above this X% (or top-right corner) jumps directly to the upper PC's 2nd monitor.",
     "Keyboard": "Keyboard",
     "Force KBD Boot Protocol": "Force KBD Boot Protocol",
     "KBD LED as Indicator": "KBD LED as Indicator",
@@ -1942,6 +1978,7 @@ const I18N = {
     "Force Mouse Boot Mode": "强制鼠标 Boot 模式（兼容特殊鼠标）",
     "Enable Acceleration": "启用鼠标加速度",
     "Jump Threshold": "跨屏防误触阈值",
+    "Vertical Screen 2 Split (%)": "上下跨屏直切第二屏分界 (%)",
     "Keyboard": "键盘设置",
     "Force KBD Boot Protocol": "强制键盘 Boot 协议（兼容特殊键盘）",
     "KBD LED as Indicator": "用键盘指示灯显示当前激活电脑",
@@ -1957,6 +1994,7 @@ const I18N = {
     "tip_Screen Position": "选择该屏幕相对另一台电脑的位置：支持左右跨屏（左/右）或上下跨屏（上/下）",
     "tip_Cursor Park Position": "鼠标切去另一台电脑后，本机光标的隐藏停靠位置",
     "tip_Jump Threshold": "跨越共享屏幕边缘切到另一台电脑所需的额外推动阈值（0 表示到达边缘即切换）",
+    "tip_Vertical Screen 2 Split (%)": "0=关闭；设为如 65~75 时，在下方屏幕右上角或顶边右侧向上划将直接切到上方 PC 的第二块屏幕，且支持从第二屏底边直接切回下方。",
     "tip_KBD LED as Indicator": "借用键盘 Caps Lock 等指示灯提示当前所在电脑",
     "tip_Enforce Ports": "开启后固定 A 口仅接键盘、B 口仅接鼠标",
     "opt_Operating System_Linux": "Linux",

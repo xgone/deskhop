@@ -23,16 +23,18 @@ static inline bool is_vertical_layout(const output_t *output) {
 uint16_t get_jump_threshold(output_t *output, enum screen_pos_e direction) {
     const uint16_t NO_JUMP_THRESHOLD = 0;
 
-    /* If on non-main local screen, every possible switch is local */
-    if (output->screen_index > 1)
-        return NO_JUMP_THRESHOLD;
-
     if (is_vertical_layout(output)) {
-        if ((direction == TOP || direction == BOTTOM) && output->pos != direction)
+        if ((direction == TOP || direction == BOTTOM)
+            && output->pos != direction
+            && (output->screen_index == 1 || global_state.config.vertical_screen2_split > 0))
             return global_state.config.jump_threshold;
 
         return NO_JUMP_THRESHOLD;
     }
+
+    /* If on non-main local screen, every possible switch is local */
+    if (output->screen_index > 1)
+        return NO_JUMP_THRESHOLD;
 
     /* If on main screen but going away from the border, switch is local */
     if (output->pos == direction && output->screen_index == 1)
@@ -56,11 +58,20 @@ enum screen_pos_e is_screen_switch_needed(output_t *output, int pos_x, int offse
                 return BOTTOM;
         }
 
-        if (offset_x != 0 && output->screen_count > 1) {
-            if (pos_x + offset_x < MIN_SCREEN_COORD)
+        output_t *other = &global_state.config.output[1 - output->number];
+        bool can_jump_top_right = (output->pos == BOTTOM
+                                   && global_state.config.vertical_screen2_split > 0
+                                   && other->screen_count >= 2
+                                   && pos_y <= (MAX_SCREEN_COORD / 4));
+
+        if (offset_x != 0 && (output->screen_count > 1 || can_jump_top_right)) {
+            if (output->screen_count > 1 && pos_x + offset_x < MIN_SCREEN_COORD)
                 return LEFT;
 
-            if (pos_x + offset_x > MAX_SCREEN_COORD)
+            uint16_t h_threshold = (can_jump_top_right && output->screen_count == 1)
+                                       ? global_state.config.jump_threshold
+                                       : 0;
+            if (pos_x + offset_x > MAX_SCREEN_COORD + h_threshold)
                 return RIGHT;
         }
 
@@ -221,8 +232,31 @@ int16_t scale_coordinate(int screen_from, int screen_to, int16_t coord, device_t
     return ((coord - from->border.top) * MAX_SCREEN_COORD) / size_from;
 }
 
+void switch_virtual_desktop_macos(device_t *state, int direction);
+
+static void enter_windows_screen2_from_bottom(device_t *state) {
+    /* Position near main screen bottom-right edge (avoiding Windows 6px sticky corner),
+       then nudge right across the monitor boundary into screen 2 with relative steps. */
+    mouse_report_t edge_pos = {
+        .x       = MAX_SCREEN_COORD,
+        .y       = 31000,
+        .mode    = ABSOLUTE,
+        .buttons = state->mouse_buttons,
+    };
+    mouse_report_t step_right = {
+        .x       = 50,
+        .y       = 0,
+        .mode    = RELATIVE,
+        .buttons = 0,
+    };
+
+    output_mouse_report(&edge_pos, state);
+    for (int i = 0; i < 4; i++)
+        output_mouse_report(&step_right, state);
+}
+
 void switch_to_another_pc(
-    device_t *state, output_t *output, int output_to, int direction) {
+    device_t *state, output_t *output, int output_to, int direction, uint32_t target_screen) {
     uint8_t *mouse_park_pos = &state->config.output[state->active_output].mouse_park_pos;
 
     int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
@@ -236,12 +270,35 @@ void switch_to_another_pc(
     mouse_report_t hidden_pointer = {.y = mouse_y, .x = mouse_x};
 
     output_mouse_report(&hidden_pointer, state);
+    output->screen_index = 1;
+    state->relative_mouse = false;
     set_active_output(state, output_to);
 
+    output_t *to = &state->config.output[output_to];
+
     if (direction == TOP || direction == BOTTOM) {
-        state->pointer_y = (direction == TOP) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD;
-        state->pointer_x = scale_coordinate(output->number, output_to, state->pointer_x, state);
+        if (target_screen >= 2 && to->screen_count >= 2) {
+            to->screen_index = 2;
+            state->pointer_y = (direction == TOP)
+                                   ? ((to->os == WINDOWS) ? 31000 : MAX_SCREEN_COORD)
+                                   : MIN_SCREEN_COORD;
+            state->pointer_x = MIN_SCREEN_COORD + (MAX_SCREEN_COORD / 8);
+
+            if (to->os == WINDOWS) {
+                enter_windows_screen2_from_bottom(state);
+                state->relative_mouse = true;
+            } else if (to->os == MACOS) {
+                switch_virtual_desktop_macos(state, RIGHT);
+            }
+        } else {
+            to->screen_index = 1;
+            state->relative_mouse = false;
+            state->pointer_y = (direction == TOP) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD;
+            state->pointer_x = scale_coordinate(output->number, output_to, state->pointer_x, state);
+        }
     } else {
+        to->screen_index = 1;
+        state->relative_mouse = false;
         state->pointer_x = (direction == LEFT) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD;
         state->pointer_y = scale_coordinate(output->number, output_to, state->pointer_y, state);
     }
@@ -330,13 +387,35 @@ void do_screen_switch(device_t *state, int direction) {
         return;
 
     if (is_vertical_layout(output)) {
+        uint8_t split = state->config.vertical_screen2_split;
+        output_t *other = &state->config.output[1 - state->active_output];
+
         if (direction == TOP || direction == BOTTOM) {
-            if (output->pos != direction && output->screen_index == 1) {
+            if (output->pos != direction && (output->screen_index == 1 || split > 0)) {
                 if (state->mouse_buttons)
                     return;
 
-                switch_to_another_pc(state, output, 1 - state->active_output, direction);
+                uint32_t target_screen = 1;
+                if (output->pos == BOTTOM && direction == TOP && split > 0 && other->screen_count >= 2) {
+                    int32_t split_x = ((int32_t)MAX_SCREEN_COORD * split) / 100;
+                    if (state->pointer_x >= split_x)
+                        target_screen = 2;
+                }
+
+                switch_to_another_pc(state, output, 1 - state->active_output, direction, target_screen);
             }
+            return;
+        }
+
+        if (direction == RIGHT
+            && output->pos == BOTTOM
+            && split > 0
+            && other->screen_count >= 2
+            && state->pointer_y <= (MAX_SCREEN_COORD / 4)) {
+            if (state->mouse_buttons)
+                return;
+
+            switch_to_another_pc(state, output, 1 - state->active_output, TOP, 2);
             return;
         }
 
@@ -354,7 +433,7 @@ void do_screen_switch(device_t *state, int direction) {
             if (state->mouse_buttons)
                 return;
 
-            switch_to_another_pc(state, output, 1 - state->active_output, direction);
+            switch_to_another_pc(state, output, 1 - state->active_output, direction, 1);
         }
         /* If here, this output has multiple desktops and we are not on the main one */
         else
@@ -471,8 +550,8 @@ void process_mouse_queue_task(device_t *state) {
     if (tud_suspended())
         tud_remote_wakeup();
 
-    /* If it's not ready, we'll try on the next pass */
-    if (!tud_hid_n_ready(ITF_NUM_HID))
+    /* Ensure both HID endpoints are ready so ABS + REL reports stay in exact order */
+    if (!tud_hid_n_ready(ITF_NUM_HID) || !tud_hid_n_ready(ITF_NUM_HID_REL_M))
         return;
 
     /* If the interface is configured as a keyboard in boot protocol, discard mouse data. */
