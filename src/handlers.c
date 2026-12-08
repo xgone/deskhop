@@ -21,6 +21,9 @@ void output_toggle_hotkey_handler(device_t *state, hid_keyboard_report_t *report
     if (state->switch_lock)
         return;
 
+    if (state->config.output[state->active_output].os == CHROMEOS)
+        hide_chromeos_cursor(state);
+
     state->active_output ^= 1;
     set_active_output(state, state->active_output);
 };
