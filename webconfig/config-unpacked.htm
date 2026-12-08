@@ -34,7 +34,7 @@ html {
 
 body {
   color: var(--font-color);
-  font-family: 'Roboto', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Roboto', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
   font-size: 1.6em;
   font-weight: 300;
   letter-spacing: .01em;
@@ -672,6 +672,58 @@ img {
 .online {
   opacity: 0.5;
 }
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1%;
+  margin-bottom: 0.5rem;
+}
+
+.header-row h3 {
+  margin-bottom: 1rem;
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 0.1rem solid #d7e5f0;
+  border-radius: .4rem;
+  overflow: hidden;
+  background-color: #f4f7fa;
+}
+
+.lang-btn {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--font-color);
+  font-size: 1.2rem;
+  font-weight: 700;
+  height: 2.8rem;
+  line-height: 2.8rem;
+  margin-bottom: 0;
+  padding: 0 1.2rem;
+  letter-spacing: .05rem;
+  text-transform: none;
+}
+
+.lang-btn:hover,
+.lang-btn:focus {
+  background-color: #e3edf5;
+  color: var(--highlight-color);
+}
+
+.lang-btn.active {
+  background-color: var(--highlight-color2);
+  color: #fff;
+}
+
+.lang-btn.active:hover,
+.lang-btn.active:focus {
+  background-color: var(--highlight-color2);
+  color: #fff;
+}
   </style>
 
   <title>DeskHop Config</title>
@@ -685,16 +737,16 @@ img {
 
       <div class="row" id="warning" style="display: none;">
         <blockquote>
-          <h3> Oh, no! </h3>
-          Unfortunately, your browser does not support WebHID or the Permissions Policy is blocking its usage. Please try Chromium <br />
-          (or Chrome if you have to). Apologies for the inconvenience, hopefully a cross-browser solution happens soon.
+          <h3 data-i18n="warn_title"> Oh, no! </h3>
+          <span data-i18n="warn_body">Unfortunately, your browser does not support WebHID or the Permissions Policy is blocking its usage. Please try Chromium (or Chrome if you have to).</span>
         </blockquote>
       </div>
 
-      <div class="row">
-
-        <div class="column column-80" style="padding-top: 1%;">
-          <h3>Desk<span style="color: #5e9f41;">Hop</span> Config</h3>
+      <div class="header-row">
+        <h3>Desk<span style="color: #5e9f41;">Hop</span> <span data-i18n="title_suffix">Config</span></h3>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
       </div>
 
@@ -718,16 +770,16 @@ img {
           </svg>
 
           <div id="menu-buttons">
-            <button data-handler="connectHandler" class="button button-clear button-shifted">Connect</button><br />
-            <button data-handler="readHandler" class="button button-clear button-shifted online">Read</button><br />
-            <button data-handler="saveHandler" class="button button-clear button-shifted online">Save</button><br />
-            <button data-handler="rebootHandler" class="button button-clear button-shifted online">Exit</button><br />
+            <button data-handler="connectHandler" data-i18n="btn_connect" data-i18n-title="tip_connect" class="button button-clear button-shifted">Connect</button><br />
+            <button data-handler="readHandler" data-i18n="btn_read" data-i18n-title="tip_read" class="button button-clear button-shifted online">Read</button><br />
+            <button data-handler="saveHandler" data-i18n="btn_save" data-i18n-title="tip_save" class="button button-clear button-shifted online">Save</button><br />
+            <button data-handler="rebootHandler" data-i18n="btn_exit" data-i18n-title="tip_exit" class="button button-clear button-shifted online">Exit</button><br />
 
             <hr />
-            <button data-handler="blinkHandler" class="button button-clear button-shifted online">Blink</button><br />
-            <button data-handler="blinkBothHandler" class="button button-clear button-shifted online">Blink both</button><br />
-            <button data-handler="enterBootloaderHandler" class="button button-clear button-shifted online">Bootloader</button><br />
-            <button data-handler="wipeConfigHandler" class="button button-clear button-shifted online">Wipe Config</button><br />
+            <button data-handler="blinkHandler" data-i18n="btn_blink" data-i18n-title="tip_blink" class="button button-clear button-shifted online">Blink</button><br />
+            <button data-handler="blinkBothHandler" data-i18n="btn_blink_both" data-i18n-title="tip_blink_both" class="button button-clear button-shifted online">Blink both</button><br />
+            <button data-handler="enterBootloaderHandler" data-i18n="btn_bootloader" data-i18n-title="tip_bootloader" class="button button-clear button-shifted online">Bootloader</button><br />
+            <button data-handler="wipeConfigHandler" data-i18n="btn_wipe" data-i18n-title="tip_wipe" class="button button-clear button-shifted online">Wipe Config</button><br />
 
           </div>
 
@@ -741,7 +793,7 @@ img {
             <rect x="30" y="90" width="40" height="3" stroke="black" stroke-width="2" fill="#d7e5f0" rx="5" ry="5" />
           </svg>
 
-            <h3>Output A</h3>
+            <h3 data-i18n="output_a">Output A</h3>
 
             
               
@@ -755,7 +807,7 @@ img {
 
   
     
-<label class=""> Screen Count</label>
+<label class="" data-i18n="Screen Count" data-i18n-title="tip_Screen Count"> Screen Count</label>
 
     <select class="api" data-type="uint32" data-key="11" required>
     <option disabled selected value></option>
@@ -785,7 +837,7 @@ img {
   <div class="clearfix">
     <form>
       
-<label class="label-inline"> Speed X=</label>
+<label class="label-inline" data-i18n="Speed X" data-i18n-suffix="=" data-i18n-title="tip_Speed X"> Speed X=</label>
 
 
       
@@ -819,7 +871,7 @@ img {
   <div class="clearfix">
     <form>
       
-<label class="label-inline"> Speed Y=</label>
+<label class="label-inline" data-i18n="Speed Y" data-i18n-suffix="=" data-i18n-title="tip_Speed Y"> Speed Y=</label>
 
 
       
@@ -851,7 +903,7 @@ img {
 
   
       
-<label class=""> Border Top</label>
+<label class="" data-i18n="Border Top" data-i18n-title="tip_Border Top"> Border Top</label>
 
       
 <input class="api" type="text" name="name14" data-type="int32" data-key="14"
@@ -872,7 +924,7 @@ img {
 
   
       
-<label class=""> Border Bottom</label>
+<label class="" data-i18n="Border Bottom" data-i18n-title="tip_Border Bottom"> Border Bottom</label>
 
       
 <input class="api" type="text" name="name15" data-type="int32" data-key="15"
@@ -893,21 +945,21 @@ img {
 
   
     
-<label class=""> Operating System</label>
+<label class="" data-i18n="Operating System" data-i18n-title="tip_Operating System"> Operating System</label>
 
     <select class="api" data-type="uint8" data-key="16" required>
     <option disabled selected value></option>
 
     
-    <option value="1">Linux</option>
+    <option value="1" data-i18n="opt_Operating System_Linux">Linux</option>
     
-    <option value="2">MacOS</option>
+    <option value="2" data-i18n="opt_Operating System_MacOS">MacOS</option>
     
-    <option value="3">Windows</option>
+    <option value="3" data-i18n="opt_Operating System_Windows">Windows</option>
     
-    <option value="4">Android</option>
+    <option value="4" data-i18n="opt_Operating System_Android">Android</option>
     
-    <option value="255">Other</option>
+    <option value="255" data-i18n="opt_Operating System_Other">Other</option>
     
     </select><br />
 
@@ -925,15 +977,19 @@ img {
 
   
     
-<label class=""> Screen Position</label>
+<label class="" data-i18n="Screen Position" data-i18n-title="tip_Screen Position"> Screen Position</label>
 
     <select class="api" data-type="uint8" data-key="17" required>
     <option disabled selected value></option>
 
     
-    <option value="1">Left</option>
+    <option value="1" data-i18n="opt_Screen Position_Left">Left</option>
     
-    <option value="2">Right</option>
+    <option value="2" data-i18n="opt_Screen Position_Right">Right</option>
+    
+    <option value="4" data-i18n="opt_Screen Position_Top">Top</option>
+    
+    <option value="5" data-i18n="opt_Screen Position_Bottom">Bottom</option>
     
     </select><br />
 
@@ -951,17 +1007,17 @@ img {
 
   
     
-<label class=""> Cursor Park Position</label>
+<label class="" data-i18n="Cursor Park Position" data-i18n-title="tip_Cursor Park Position"> Cursor Park Position</label>
 
     <select class="api" data-type="uint8" data-key="18" required>
     <option disabled selected value></option>
 
     
-    <option value="0">Top</option>
+    <option value="0" data-i18n="opt_Cursor Park Position_Top">Top</option>
     
-    <option value="1">Bottom</option>
+    <option value="1" data-i18n="opt_Cursor Park Position_Bottom">Bottom</option>
     
-    <option value="3">Previous</option>
+    <option value="3" data-i18n="opt_Cursor Park Position_Previous">Previous</option>
     
     </select><br />
 
@@ -979,7 +1035,7 @@ img {
 
   
     
-<label class=""> Screensaver</label>
+<label class="" data-i18n="Screensaver" data-i18n-title="tip_Screensaver"> Screensaver</label>
 
 
   
@@ -996,17 +1052,17 @@ img {
 
   
     
-<label class=""> Mode</label>
+<label class="" data-i18n="Mode" data-i18n-title="tip_Mode"> Mode</label>
 
     <select class="api" data-type="uint8" data-key="19" required>
     <option disabled selected value></option>
 
     
-    <option value="0">Disabled</option>
+    <option value="0" data-i18n="opt_Mode_Disabled">Disabled</option>
     
-    <option value="1">Pong</option>
+    <option value="1" data-i18n="opt_Mode_Pong">Pong</option>
     
-    <option value="2">Jitter</option>
+    <option value="2" data-i18n="opt_Mode_Jitter">Jitter</option>
     
     </select><br />
 
@@ -1025,7 +1081,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> Only If Inactive</label>
+<label class="label-inline" data-i18n="Only If Inactive" data-i18n-title="tip_Only If Inactive"> Only If Inactive</label>
 
     
 <input class="api" type="checkbox" name="name20" data-type="uint8" data-key="20"
@@ -1048,7 +1104,7 @@ img {
 
   
       
-<label class=""> Idle Time (sec)</label>
+<label class="" data-i18n="Idle Time (sec)" data-i18n-title="tip_Idle Time (sec)"> Idle Time (sec)</label>
 
       
 <input class="api" type="text" name="name21" data-type="uint64" data-key="21" data-scale="1000000"
@@ -1069,7 +1125,7 @@ img {
 
   
       
-<label class=""> Max Time (sec)</label>
+<label class="" data-i18n="Max Time (sec)" data-i18n-title="tip_Max Time (sec)"> Max Time (sec)</label>
 
       
 <input class="api" type="text" name="name22" data-type="uint64" data-key="22" data-scale="1000000"
@@ -1089,7 +1145,7 @@ img {
             <rect x="30" y="90" width="40" height="3" stroke="black" stroke-width="2" fill="#d7e5f0" rx="5" ry="5" />
           </svg>
 
-            <h3>Output B</h3>
+            <h3 data-i18n="output_b">Output B</h3>
 
             
               
@@ -1103,7 +1159,7 @@ img {
 
   
     
-<label class=""> Screen Count</label>
+<label class="" data-i18n="Screen Count" data-i18n-title="tip_Screen Count"> Screen Count</label>
 
     <select class="api" data-type="uint32" data-key="41" required>
     <option disabled selected value></option>
@@ -1133,7 +1189,7 @@ img {
   <div class="clearfix">
     <form>
       
-<label class="label-inline"> Speed X=</label>
+<label class="label-inline" data-i18n="Speed X" data-i18n-suffix="=" data-i18n-title="tip_Speed X"> Speed X=</label>
 
 
       
@@ -1167,7 +1223,7 @@ img {
   <div class="clearfix">
     <form>
       
-<label class="label-inline"> Speed Y=</label>
+<label class="label-inline" data-i18n="Speed Y" data-i18n-suffix="=" data-i18n-title="tip_Speed Y"> Speed Y=</label>
 
 
       
@@ -1199,7 +1255,7 @@ img {
 
   
       
-<label class=""> Border Top</label>
+<label class="" data-i18n="Border Top" data-i18n-title="tip_Border Top"> Border Top</label>
 
       
 <input class="api" type="text" name="name44" data-type="int32" data-key="44"
@@ -1220,7 +1276,7 @@ img {
 
   
       
-<label class=""> Border Bottom</label>
+<label class="" data-i18n="Border Bottom" data-i18n-title="tip_Border Bottom"> Border Bottom</label>
 
       
 <input class="api" type="text" name="name45" data-type="int32" data-key="45"
@@ -1241,21 +1297,21 @@ img {
 
   
     
-<label class=""> Operating System</label>
+<label class="" data-i18n="Operating System" data-i18n-title="tip_Operating System"> Operating System</label>
 
     <select class="api" data-type="uint8" data-key="46" required>
     <option disabled selected value></option>
 
     
-    <option value="1">Linux</option>
+    <option value="1" data-i18n="opt_Operating System_Linux">Linux</option>
     
-    <option value="2">MacOS</option>
+    <option value="2" data-i18n="opt_Operating System_MacOS">MacOS</option>
     
-    <option value="3">Windows</option>
+    <option value="3" data-i18n="opt_Operating System_Windows">Windows</option>
     
-    <option value="4">Android</option>
+    <option value="4" data-i18n="opt_Operating System_Android">Android</option>
     
-    <option value="255">Other</option>
+    <option value="255" data-i18n="opt_Operating System_Other">Other</option>
     
     </select><br />
 
@@ -1273,15 +1329,19 @@ img {
 
   
     
-<label class=""> Screen Position</label>
+<label class="" data-i18n="Screen Position" data-i18n-title="tip_Screen Position"> Screen Position</label>
 
     <select class="api" data-type="uint8" data-key="47" required>
     <option disabled selected value></option>
 
     
-    <option value="1">Left</option>
+    <option value="1" data-i18n="opt_Screen Position_Left">Left</option>
     
-    <option value="2">Right</option>
+    <option value="2" data-i18n="opt_Screen Position_Right">Right</option>
+    
+    <option value="4" data-i18n="opt_Screen Position_Top">Top</option>
+    
+    <option value="5" data-i18n="opt_Screen Position_Bottom">Bottom</option>
     
     </select><br />
 
@@ -1299,17 +1359,17 @@ img {
 
   
     
-<label class=""> Cursor Park Position</label>
+<label class="" data-i18n="Cursor Park Position" data-i18n-title="tip_Cursor Park Position"> Cursor Park Position</label>
 
     <select class="api" data-type="uint8" data-key="48" required>
     <option disabled selected value></option>
 
     
-    <option value="0">Top</option>
+    <option value="0" data-i18n="opt_Cursor Park Position_Top">Top</option>
     
-    <option value="1">Bottom</option>
+    <option value="1" data-i18n="opt_Cursor Park Position_Bottom">Bottom</option>
     
-    <option value="3">Previous</option>
+    <option value="3" data-i18n="opt_Cursor Park Position_Previous">Previous</option>
     
     </select><br />
 
@@ -1327,7 +1387,7 @@ img {
 
   
     
-<label class=""> Screensaver</label>
+<label class="" data-i18n="Screensaver" data-i18n-title="tip_Screensaver"> Screensaver</label>
 
 
   
@@ -1344,17 +1404,17 @@ img {
 
   
     
-<label class=""> Mode</label>
+<label class="" data-i18n="Mode" data-i18n-title="tip_Mode"> Mode</label>
 
     <select class="api" data-type="uint8" data-key="49" required>
     <option disabled selected value></option>
 
     
-    <option value="0">Disabled</option>
+    <option value="0" data-i18n="opt_Mode_Disabled">Disabled</option>
     
-    <option value="1">Pong</option>
+    <option value="1" data-i18n="opt_Mode_Pong">Pong</option>
     
-    <option value="2">Jitter</option>
+    <option value="2" data-i18n="opt_Mode_Jitter">Jitter</option>
     
     </select><br />
 
@@ -1373,7 +1433,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> Only If Inactive</label>
+<label class="label-inline" data-i18n="Only If Inactive" data-i18n-title="tip_Only If Inactive"> Only If Inactive</label>
 
     
 <input class="api" type="checkbox" name="name50" data-type="uint8" data-key="50"
@@ -1396,7 +1456,7 @@ img {
 
   
       
-<label class=""> Idle Time (sec)</label>
+<label class="" data-i18n="Idle Time (sec)" data-i18n-title="tip_Idle Time (sec)"> Idle Time (sec)</label>
 
       
 <input class="api" type="text" name="name51" data-type="uint64" data-key="51" data-scale="1000000"
@@ -1417,7 +1477,7 @@ img {
 
   
       
-<label class=""> Max Time (sec)</label>
+<label class="" data-i18n="Max Time (sec)" data-i18n-title="tip_Max Time (sec)"> Max Time (sec)</label>
 
       
 <input class="api" type="text" name="name52" data-type="uint64" data-key="52" data-scale="1000000"
@@ -1441,7 +1501,7 @@ img {
         <div class="column">
 
 
-          <h3>Common Config</h3>
+          <h3 data-i18n="common_config">Common Config</h3>
 
             
               
@@ -1455,7 +1515,7 @@ img {
 
   
     
-<label class=""> Mouse</label>
+<label class="" data-i18n="Mouse" data-i18n-title="tip_Mouse"> Mouse</label>
 
 
   
@@ -1473,7 +1533,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> Force Mouse Boot Mode</label>
+<label class="label-inline" data-i18n="Force Mouse Boot Mode" data-i18n-title="tip_Force Mouse Boot Mode"> Force Mouse Boot Mode</label>
 
     
 <input class="api" type="checkbox" name="name71" data-type="uint8" data-key="71"
@@ -1497,7 +1557,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> Enable Acceleration</label>
+<label class="label-inline" data-i18n="Enable Acceleration" data-i18n-title="tip_Enable Acceleration"> Enable Acceleration</label>
 
     
 <input class="api" type="checkbox" name="name75" data-type="uint8" data-key="75"
@@ -1522,7 +1582,7 @@ img {
   <div class="clearfix">
     <form>
       
-<label class="label-inline"> Jump Threshold=</label>
+<label class="label-inline" data-i18n="Jump Threshold" data-i18n-suffix="=" data-i18n-title="tip_Jump Threshold"> Jump Threshold=</label>
 
 
       
@@ -1554,7 +1614,7 @@ img {
 
   
     
-<label class=""> Keyboard</label>
+<label class="" data-i18n="Keyboard" data-i18n-title="tip_Keyboard"> Keyboard</label>
 
 
   
@@ -1572,7 +1632,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> Force KBD Boot Protocol</label>
+<label class="label-inline" data-i18n="Force KBD Boot Protocol" data-i18n-title="tip_Force KBD Boot Protocol"> Force KBD Boot Protocol</label>
 
     
 <input class="api" type="checkbox" name="name72" data-type="uint8" data-key="72"
@@ -1596,7 +1656,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> KBD LED as Indicator</label>
+<label class="label-inline" data-i18n="KBD LED as Indicator" data-i18n-title="tip_KBD LED as Indicator"> KBD LED as Indicator</label>
 
     
 <input class="api" type="checkbox" name="name73" data-type="uint8" data-key="73"
@@ -1620,7 +1680,7 @@ img {
   
   <div class="clearfix">
     
-<label class="label-inline"> Enforce Ports</label>
+<label class="label-inline" data-i18n="Enforce Ports" data-i18n-title="tip_Enforce Ports"> Enforce Ports</label>
 
     
 <input class="api" type="checkbox" name="name76" data-type="uint8" data-key="76"
@@ -1633,11 +1693,11 @@ img {
 
             
 
-          <input type="submit" value="Save" id="submitButton">
+          <input type="submit" value="Save" id="submitButton" data-i18n="btn_save">
         </div>
 
         <div class="column">
-          <h3>Device Status</h3>
+          <h3 data-i18n="device_status">Device Status</h3>
 
           
             
@@ -1651,7 +1711,7 @@ img {
 
   
     
-<label class=""> Running FW version</label>
+<label class="" data-i18n="Running FW version" data-i18n-title="tip_Running FW version"> Running FW version</label>
 
     
 <input class="api" type="text" name="name78" data-type="uint16" data-key="78"
@@ -1672,7 +1732,7 @@ img {
 
   
     
-<label class="label-inline"> Running FW checksum:</label>
+<label class="label-inline" data-i18n="Running FW checksum" data-i18n-suffix=":" data-i18n-title="tip_Running FW checksum"> Running FW checksum:</label>
 
     
 <input class="content api" type="text" name="name79" data-type="uint32" data-key="79"
@@ -1770,13 +1830,212 @@ function packValue(element, key, dataType, buffer) {
   return new Uint8Array(buffer);
 }
 
+const I18N = {
+  en: {
+    page_title: "DeskHop Config",
+    title_suffix: "Config",
+    warn_title: "Oh, no!",
+    warn_body: "Unfortunately, your browser does not support WebHID or the Permissions Policy is blocking its usage. Please try Chromium or Chrome.",
+    btn_connect: "Connect",
+    btn_read: "Read",
+    btn_save: "Save",
+    btn_exit: "Exit",
+    btn_blink: "Blink",
+    btn_blink_both: "Blink both",
+    btn_bootloader: "Bootloader",
+    btn_wipe: "Wipe Config",
+    tip_connect: "Select and connect to DeskHop via WebHID",
+    tip_read: "Read current configuration from device",
+    tip_save: "Save changes permanently to flash",
+    tip_exit: "Exit config mode and reboot into normal mode",
+    tip_blink: "Blink LED on the connected board",
+    tip_blink_both: "Blink LEDs on both boards (verifies UART isolator link)",
+    tip_bootloader: "Reboot into RPI-RP2 UF2 bootloader mode",
+    tip_wipe: "Erase saved configuration and restore defaults",
+    output_a: "Output A",
+    output_b: "Output B",
+    common_config: "Common Config",
+    device_status: "Device Status",
+    "Screen Count": "Screen Count",
+    "Speed X": "Speed X",
+    "Speed Y": "Speed Y",
+    "Border Top": "Border Top",
+    "Border Bottom": "Border Bottom",
+    "Operating System": "Operating System",
+    "Screen Position": "Screen Position",
+    "Cursor Park Position": "Cursor Park Position",
+    "Screensaver": "Screensaver",
+    "Mode": "Mode",
+    "Only If Inactive": "Only If Inactive",
+    "Idle Time (sec)": "Idle Time (sec)",
+    "Max Time (sec)": "Max Time (sec)",
+    "Mouse": "Mouse",
+    "Force Mouse Boot Mode": "Force Mouse Boot Mode",
+    "Enable Acceleration": "Enable Acceleration",
+    "Jump Threshold": "Jump Threshold",
+    "Keyboard": "Keyboard",
+    "Force KBD Boot Protocol": "Force KBD Boot Protocol",
+    "KBD LED as Indicator": "KBD LED as Indicator",
+    "Enforce Ports": "Enforce Ports",
+    "Running FW version": "Running FW version",
+    "Running FW checksum": "Running FW checksum",
+    "opt_Operating System_Linux": "Linux",
+    "opt_Operating System_MacOS": "macOS",
+    "opt_Operating System_Windows": "Windows",
+    "opt_Operating System_Android": "Android",
+    "opt_Operating System_Other": "Other",
+    "opt_Screen Position_Left": "Left",
+    "opt_Screen Position_Right": "Right",
+    "opt_Screen Position_Top": "Top",
+    "opt_Screen Position_Bottom": "Bottom",
+    "opt_Cursor Park Position_Top": "Top",
+    "opt_Cursor Park Position_Bottom": "Bottom",
+    "opt_Cursor Park Position_Previous": "Previous",
+    "opt_Mode_Disabled": "Disabled",
+    "opt_Mode_Pong": "Pong",
+    "opt_Mode_Jitter": "Jitter"
+  },
+  zh: {
+    page_title: "DeskHop 配置工具",
+    title_suffix: "配置工具",
+    warn_title: "浏览器不支持 WebHID",
+    warn_body: "当前浏览器不支持 WebHID 或权限策略阻止了访问，请使用 Chrome、Edge 或 Chromium 内核浏览器打开本页面。",
+    btn_connect: "连接设备",
+    btn_read: "读取配置",
+    btn_save: "保存配置",
+    btn_exit: "退出配置模式",
+    btn_blink: "本板闪灯",
+    btn_blink_both: "双板闪灯",
+    btn_bootloader: "进入刷机模式",
+    btn_wipe: "恢复出厂配置",
+    tip_connect: "通过 WebHID 选择并连接处于配置模式的 DeskHop",
+    tip_read: "从设备重新读取当前全部参数",
+    tip_save: "将当前修改永久写入设备 Flash",
+    tip_exit: "退出配置模式并重启恢复正常键鼠切换",
+    tip_blink: "让当前连接的一侧 Pico 闪烁板载 LED",
+    tip_blink_both: "同时让 A/B 两块 Pico 闪烁 LED（可测试板间隔离串口）",
+    tip_bootloader: "重启进入 RPI-RP2 固件刷写模式",
+    tip_wipe: "清除 Flash 中保存的配置并恢复出厂默认",
+    output_a: "输出 A（电脑 A）",
+    output_b: "输出 B（电脑 B）",
+    common_config: "通用配置",
+    device_status: "设备状态",
+    "Screen Count": "显示器数量",
+    "Speed X": "鼠标水平速度 X",
+    "Speed Y": "鼠标垂直速度 Y",
+    "Border Top": "边界起始偏移",
+    "Border Bottom": "边界结束偏移",
+    "Operating System": "操作系统",
+    "Screen Position": "屏幕摆放位置",
+    "Cursor Park Position": "切出后光标停靠位置",
+    "Screensaver": "防休眠屏保",
+    "Mode": "屏保模式",
+    "Only If Inactive": "仅在未激活端生效",
+    "Idle Time (sec)": "空闲触发时间（秒）",
+    "Max Time (sec)": "最长运行时间（秒，0 为不限）",
+    "Mouse": "鼠标设置",
+    "Force Mouse Boot Mode": "强制鼠标 Boot 模式（兼容特殊鼠标）",
+    "Enable Acceleration": "启用鼠标加速度",
+    "Jump Threshold": "跨屏防误触阈值",
+    "Keyboard": "键盘设置",
+    "Force KBD Boot Protocol": "强制键盘 Boot 协议（兼容特殊键盘）",
+    "KBD LED as Indicator": "用键盘指示灯显示当前激活电脑",
+    "Enforce Ports": "强制固定接口（A 口键盘 / B 口鼠标）",
+    "Running FW version": "当前固件版本",
+    "Running FW checksum": "固件校验和 (CRC32)",
+    "tip_Screen Count": "该电脑连接的显示器数量（横向多屏填实际数量，单屏填 1）",
+    "tip_Speed X": "鼠标水平移动速度倍率",
+    "tip_Speed Y": "鼠标垂直移动速度倍率",
+    "tip_Border Top": "用于不同尺寸显示器对齐（左右布局为上边界，上下布局为左边界）",
+    "tip_Border Bottom": "用于不同尺寸显示器对齐（左右布局为下边界，上下布局为右边界）",
+    "tip_Operating System": "影响锁屏快捷键与多屏适配（ChromeOS 建议选 Linux）",
+    "tip_Screen Position": "选择该屏幕相对另一台电脑的位置：支持左右跨屏（左/右）或上下跨屏（上/下）",
+    "tip_Cursor Park Position": "鼠标切去另一台电脑后，本机光标的隐藏停靠位置",
+    "tip_Jump Threshold": "跨越共享屏幕边缘切到另一台电脑所需的额外推动阈值（0 表示到达边缘即切换）",
+    "tip_KBD LED as Indicator": "借用键盘 Caps Lock 等指示灯提示当前所在电脑",
+    "tip_Enforce Ports": "开启后固定 A 口仅接键盘、B 口仅接鼠标",
+    "opt_Operating System_Linux": "Linux / ChromeOS",
+    "opt_Operating System_MacOS": "macOS",
+    "opt_Operating System_Windows": "Windows",
+    "opt_Operating System_Android": "Android",
+    "opt_Operating System_Other": "其他",
+    "opt_Screen Position_Left": "左侧（左右跨屏）",
+    "opt_Screen Position_Right": "右侧（左右跨屏）",
+    "opt_Screen Position_Top": "上方（上下跨屏）",
+    "opt_Screen Position_Bottom": "下方（上下跨屏）",
+    "opt_Cursor Park Position_Top": "顶部隐藏",
+    "opt_Cursor Park Position_Bottom": "底部隐藏",
+    "opt_Cursor Park Position_Previous": "留在原位",
+    "opt_Mode_Disabled": "关闭",
+    "opt_Mode_Pong": "弹球移动 (Pong)",
+    "opt_Mode_Jitter": "微幅抖动 (Jitter)"
+  }
+};
+
+function detectLanguage() {
+  try {
+    const saved = localStorage.getItem('deskhop_lang');
+    if (saved === 'zh' || saved === 'en')
+      return saved;
+  } catch (e) {}
+
+  const sysLang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+  return sysLang.startsWith('zh') ? 'zh' : 'en';
+}
+
+function applyLanguage(lang) {
+  const activeLang = (lang === 'zh') ? 'zh' : 'en';
+  const dict = I18N[activeLang];
+
+  document.documentElement.lang = (activeLang === 'zh') ? 'zh-CN' : 'en';
+  document.title = dict.page_title;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const suffix = el.getAttribute('data-i18n-suffix') || '';
+    if (key in dict) {
+      const text = dict[key] + suffix;
+      if (el.tagName === 'INPUT' && el.type === 'submit')
+        el.value = text;
+      else
+        el.textContent = text;
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const tKey = el.getAttribute('data-i18n-title');
+    if (tKey in dict)
+      el.title = dict[tKey];
+    else
+      el.removeAttribute('title');
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-lang') === activeLang);
+  });
+
+  try {
+    localStorage.setItem('deskhop_lang', activeLang);
+  } catch (e) {}
+}
+
 window.addEventListener('load', function () {
+  applyLanguage(detectLanguage());
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      applyLanguage(this.getAttribute('data-lang'));
+    });
+  });
+
   if (!("hid" in navigator)) {
     document.getElementById('warning').style.display = 'block';
   }
 
   this.document.getElementById('menu-buttons').addEventListener('click', function (event) {
-    window[event.target.dataset.handler]();
+    const btn = event.target.closest('[data-handler]');
+    if (btn)
+      window[btn.dataset.handler]();
   })
 });
 

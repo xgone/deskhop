@@ -8,7 +8,7 @@
 {% endmacro %}
 
 {% macro label(item, class='label-inline', add='') %}
-<label class="{{class}}"> {{ item.name }}{{ add }}</label>
+<label class="{{class}}" data-i18n="{{ item.name }}"{% if add %} data-i18n-suffix="{{ add }}"{% endif %} data-i18n-title="tip_{{ item.name }}"> {{ item.name }}{{ add }}</label>
 {% endmacro %}
 
 {% block form_render %}
@@ -50,7 +50,7 @@
     <option disabled selected value></option>
 
     {% for k, v in item["values"].items() %}
-    <option value="{{ k }}">{{ v }}</option>
+    <option value="{{ k }}"{% if not v.isdigit() %} data-i18n="opt_{{ item.name }}_{{ v }}"{% endif %}>{{ v }}</option>
     {% endfor %}
     </select><br />
 

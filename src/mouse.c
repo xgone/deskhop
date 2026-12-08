@@ -16,12 +16,23 @@
 #define MACOS_SWITCH_MOVE_COUNT 5
 #define ACCEL_POINTS 7
 
+static inline bool is_vertical_layout(const output_t *output) {
+    return (output->pos == TOP || output->pos == BOTTOM);
+}
+
 uint16_t get_jump_threshold(output_t *output, enum screen_pos_e direction) {
     const uint16_t NO_JUMP_THRESHOLD = 0;
 
     /* If on non-main local screen, every possible switch is local */
     if (output->screen_index > 1)
         return NO_JUMP_THRESHOLD;
+
+    if (is_vertical_layout(output)) {
+        if ((direction == TOP || direction == BOTTOM) && output->pos != direction)
+            return global_state.config.jump_threshold;
+
+        return NO_JUMP_THRESHOLD;
+    }
 
     /* If on main screen but going away from the border, switch is local */
     if (output->pos == direction && output->screen_index == 1)
@@ -32,20 +43,43 @@ uint16_t get_jump_threshold(output_t *output, enum screen_pos_e direction) {
 }
 
 /* Check if our upcoming mouse movement would result in having to switch outputs */
-enum screen_pos_e is_screen_switch_needed(output_t *output, int position, int offset) {
-    enum screen_pos_e direction = (offset < 0) ? LEFT : RIGHT;
+enum screen_pos_e is_screen_switch_needed(output_t *output, int pos_x, int offset_x, int pos_y, int offset_y) {
+    if (is_vertical_layout(output)) {
+        if (offset_y != 0) {
+            enum screen_pos_e v_dir = (offset_y < 0) ? TOP : BOTTOM;
+            uint16_t threshold = get_jump_threshold(output, v_dir);
+
+            if (v_dir == TOP && pos_y + offset_y < MIN_SCREEN_COORD - threshold)
+                return TOP;
+
+            if (v_dir == BOTTOM && pos_y + offset_y > MAX_SCREEN_COORD + threshold)
+                return BOTTOM;
+        }
+
+        if (offset_x != 0 && output->screen_count > 1) {
+            if (pos_x + offset_x < MIN_SCREEN_COORD)
+                return LEFT;
+
+            if (pos_x + offset_x > MAX_SCREEN_COORD)
+                return RIGHT;
+        }
+
+        return NONE;
+    }
+
+    enum screen_pos_e direction = (offset_x < 0) ? LEFT : RIGHT;
 
     /* No position offset implies no switch needed. */
-    if (offset == 0)
+    if (offset_x == 0)
         return NONE;
 
     /* Local switches (virtual desktop changes) have no gap, only cross-output jumps use threshold */
     uint16_t threshold = get_jump_threshold(output, direction);
 
-    if (position + offset < MIN_SCREEN_COORD - threshold)
+    if (pos_x + offset_x < MIN_SCREEN_COORD - threshold)
         return LEFT;
 
-    if (position + offset > MAX_SCREEN_COORD + threshold)
+    if (pos_x + offset_x > MAX_SCREEN_COORD + threshold)
         return RIGHT;
 
     return NONE;
@@ -133,7 +167,8 @@ enum screen_pos_e update_mouse_position(device_t *state, mouse_values_t *values)
     int offset_y = round(values->move_y * acceleration_factor * (current->speed_y >> reduce_speed));
 
     /* Determine if our upcoming movement would stay within the screen */
-    enum screen_pos_e switch_direction = is_screen_switch_needed(current, state->pointer_x, offset_x);
+    enum screen_pos_e switch_direction = is_screen_switch_needed(
+        current, state->pointer_x, offset_x, state->pointer_y, offset_y);
 
     /* Update movement */
     state->pointer_x = move_and_keep_on_screen(state->pointer_x, offset_x);
@@ -155,35 +190,35 @@ void output_mouse_report(mouse_report_t *report, device_t *state) {
     }
 }
 
-/* Calculate and return Y coordinate when moving from screen out_from to screen out_to */
-int16_t scale_y_coordinate(int screen_from, int screen_to, device_t *state) {
+/* Calculate and return coordinate along the shared edge when moving from screen_from to screen_to */
+int16_t scale_coordinate(int screen_from, int screen_to, int16_t coord, device_t *state) {
     output_t *from = &state->config.output[screen_from];
     output_t *to   = &state->config.output[screen_to];
 
     int size_to   = to->border.bottom - to->border.top;
     int size_from = from->border.bottom - from->border.top;
 
-    /* If sizes match, there is nothing to do */
-    if (size_from == size_to)
-        return state->pointer_y;
+    /* If sizes match or are invalid, return coordinate unchanged */
+    if (size_from == size_to || size_from <= 0 || size_to <= 0)
+        return coord;
 
     /* Moving from smaller ==> bigger screen
-       y_a = top + (((bottom - top) * y_b) / HEIGHT) */
+       coord_a = top + (((bottom - top) * coord_b) / SPAN) */
 
     if (size_from > size_to) {
-        return to->border.top + ((size_to * state->pointer_y) / MAX_SCREEN_COORD);
+        return to->border.top + ((size_to * coord) / MAX_SCREEN_COORD);
     }
 
     /* Moving from bigger ==> smaller screen
-       y_b = ((y_a - top) * HEIGHT) / (bottom - top) */
+       coord_b = ((coord_a - top) * SPAN) / (bottom - top) */
 
-    if (state->pointer_y < from->border.top)
+    if (coord < from->border.top)
         return MIN_SCREEN_COORD;
 
-    if (state->pointer_y > from->border.bottom)
+    if (coord > from->border.bottom)
         return MAX_SCREEN_COORD;
 
-    return ((state->pointer_y - from->border.top) * MAX_SCREEN_COORD) / size_from;
+    return ((coord - from->border.top) * MAX_SCREEN_COORD) / size_from;
 }
 
 void switch_to_another_pc(
@@ -194,12 +229,22 @@ void switch_to_another_pc(
                       (*mouse_park_pos == 1) ? MAX_SCREEN_COORD : /* Bottom */
                                                state->pointer_y;  /* Previous */
 
-    mouse_report_t hidden_pointer = {.y = mouse_y, .x = MAX_SCREEN_COORD};
+    int16_t mouse_x = (direction == TOP || direction == BOTTOM)
+                          ? ((*mouse_park_pos == 3) ? state->pointer_x : MAX_SCREEN_COORD)
+                          : MAX_SCREEN_COORD;
+
+    mouse_report_t hidden_pointer = {.y = mouse_y, .x = mouse_x};
 
     output_mouse_report(&hidden_pointer, state);
     set_active_output(state, output_to);
-    state->pointer_x = (direction == LEFT) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD;
-    state->pointer_y = scale_y_coordinate(output->number, 1 - output->number, state);
+
+    if (direction == TOP || direction == BOTTOM) {
+        state->pointer_y = (direction == TOP) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD;
+        state->pointer_x = scale_coordinate(output->number, output_to, state->pointer_x, state);
+    } else {
+        state->pointer_x = (direction == LEFT) ? MAX_SCREEN_COORD : MIN_SCREEN_COORD;
+        state->pointer_y = scale_coordinate(output->number, output_to, state->pointer_y, state);
+    }
 }
 
 void switch_virtual_desktop_macos(device_t *state, int direction) {
@@ -271,6 +316,24 @@ void do_screen_switch(device_t *state, int direction) {
     /* No switching allowed if explicitly disabled or in gaming mode */
     if (state->switch_lock || state->gaming_mode)
         return;
+
+    if (is_vertical_layout(output)) {
+        if (direction == TOP || direction == BOTTOM) {
+            if (output->pos != direction && output->screen_index == 1) {
+                if (state->mouse_buttons)
+                    return;
+
+                switch_to_another_pc(state, output, 1 - state->active_output, direction);
+            }
+            return;
+        }
+
+        if (direction == RIGHT && output->screen_index < output->screen_count)
+            switch_virtual_desktop(state, output, output->screen_index + 1, direction);
+        else if (direction == LEFT && output->screen_index > 1)
+            switch_virtual_desktop(state, output, output->screen_index - 1, direction);
+        return;
+    }
 
     /* We want to jump in the direction of the other computer */
     if (output->pos != direction) {

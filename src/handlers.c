@@ -26,11 +26,16 @@ void output_toggle_hotkey_handler(device_t *state, hid_keyboard_report_t *report
 };
 
 void _get_border_position(device_t *state, border_size_t *border) {
-    /* To avoid having 2 different keys, if we're above half, it's the top coord */
-    if (state->pointer_y > (MAX_SCREEN_COORD / 2))
-        border->bottom = state->pointer_y;
+    output_t *active = &state->config.output[state->active_output];
+    int16_t coord = (active->pos == TOP || active->pos == BOTTOM)
+                        ? state->pointer_x
+                        : state->pointer_y;
+
+    /* To avoid having 2 different keys, if we're above half, it's the bottom/right coord */
+    if (coord > (MAX_SCREEN_COORD / 2))
+        border->bottom = coord;
     else
-        border->top = state->pointer_y;
+        border->top = coord;
 }
 
 void _screensaver_set(device_t *state, uint8_t value) {

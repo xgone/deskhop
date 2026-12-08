@@ -21,16 +21,16 @@
 
       <div class="row" id="warning" style="display: none;">
         <blockquote>
-          <h3> Oh, no! </h3>
-          Unfortunately, your browser does not support WebHID or the Permissions Policy is blocking its usage. Please try Chromium <br />
-          (or Chrome if you have to). Apologies for the inconvenience, hopefully a cross-browser solution happens soon.
+          <h3 data-i18n="warn_title"> Oh, no! </h3>
+          <span data-i18n="warn_body">Unfortunately, your browser does not support WebHID or the Permissions Policy is blocking its usage. Please try Chromium (or Chrome if you have to).</span>
         </blockquote>
       </div>
 
-      <div class="row">
-
-        <div class="column column-80" style="padding-top: 1%;">
-          <h3>Desk<span style="color: #5e9f41;">Hop</span> Config</h3>
+      <div class="header-row">
+        <h3>Desk<span style="color: #5e9f41;">Hop</span> <span data-i18n="title_suffix">Config</span></h3>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
       </div>
 
@@ -54,16 +54,16 @@
           </svg>
 
           <div id="menu-buttons">
-            <button data-handler="connectHandler" class="button button-clear button-shifted">Connect</button><br />
-            <button data-handler="readHandler" class="button button-clear button-shifted online">Read</button><br />
-            <button data-handler="saveHandler" class="button button-clear button-shifted online">Save</button><br />
-            <button data-handler="rebootHandler" class="button button-clear button-shifted online">Exit</button><br />
+            <button data-handler="connectHandler" data-i18n="btn_connect" data-i18n-title="tip_connect" class="button button-clear button-shifted">Connect</button><br />
+            <button data-handler="readHandler" data-i18n="btn_read" data-i18n-title="tip_read" class="button button-clear button-shifted online">Read</button><br />
+            <button data-handler="saveHandler" data-i18n="btn_save" data-i18n-title="tip_save" class="button button-clear button-shifted online">Save</button><br />
+            <button data-handler="rebootHandler" data-i18n="btn_exit" data-i18n-title="tip_exit" class="button button-clear button-shifted online">Exit</button><br />
 
             <hr />
-            <button data-handler="blinkHandler" class="button button-clear button-shifted online">Blink</button><br />
-            <button data-handler="blinkBothHandler" class="button button-clear button-shifted online">Blink both</button><br />
-            <button data-handler="enterBootloaderHandler" class="button button-clear button-shifted online">Bootloader</button><br />
-            <button data-handler="wipeConfigHandler" class="button button-clear button-shifted online">Wipe Config</button><br />
+            <button data-handler="blinkHandler" data-i18n="btn_blink" data-i18n-title="tip_blink" class="button button-clear button-shifted online">Blink</button><br />
+            <button data-handler="blinkBothHandler" data-i18n="btn_blink_both" data-i18n-title="tip_blink_both" class="button button-clear button-shifted online">Blink both</button><br />
+            <button data-handler="enterBootloaderHandler" data-i18n="btn_bootloader" data-i18n-title="tip_bootloader" class="button button-clear button-shifted online">Bootloader</button><br />
+            <button data-handler="wipeConfigHandler" data-i18n="btn_wipe" data-i18n-title="tip_wipe" class="button button-clear button-shifted online">Wipe Config</button><br />
 
           </div>
 
@@ -77,7 +77,7 @@
             <rect x="30" y="90" width="40" height="3" stroke="black" stroke-width="2" fill="#d7e5f0" rx="5" ry="5" />
           </svg>
 
-            <h3>Output A</h3>
+            <h3 data-i18n="output_a">Output A</h3>
 
             {% for item in screen_A %}
               {% include "form.html" with context %}
@@ -92,7 +92,7 @@
             <rect x="30" y="90" width="40" height="3" stroke="black" stroke-width="2" fill="#d7e5f0" rx="5" ry="5" />
           </svg>
 
-            <h3>Output B</h3>
+            <h3 data-i18n="output_b">Output B</h3>
 
             {% for item in screen_B %}
               {% include "form.html" with context %}
@@ -111,17 +111,17 @@
         <div class="column">
 
 
-          <h3>Common Config</h3>
+          <h3 data-i18n="common_config">Common Config</h3>
 
             {% for item in config %}
               {% include "form.html" with context %}
             {% endfor %}
 
-          <input type="submit" value="Save" id="submitButton">
+          <input type="submit" value="Save" id="submitButton" data-i18n="btn_save">
         </div>
 
         <div class="column">
-          <h3>Device Status</h3>
+          <h3 data-i18n="device_status">Device Status</h3>
 
           {% for item in status %}
             {% include "form.html" with context %}
