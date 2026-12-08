@@ -80,8 +80,9 @@ typedef struct {
     uint16_t jump_threshold;
 
     output_t output[NUM_SCREENS];
-    uint8_t  vertical_screen2_split; // 0=disabled, 1..95=X% split to jump directly to upper PC's screen 2
-    uint8_t  _reserved[3];
+    uint8_t  _legacy_reserved;               // Unused slot to avoid reading v0.86 vertical_screen2_split
+    uint8_t  right_edge_target[NUM_SCREENS]; // Per-output right-edge switch target (enum edge_target_e)
+    uint8_t  _reserved;
 
     // Keep checksum at the end of the struct
     uint32_t checksum;
@@ -177,6 +178,14 @@ enum screen_pos_e {
     MIDDLE = 3,
     TOP    = 4,
     BOTTOM = 5,
+};
+
+enum edge_target_e {
+    EDGE_TARGET_DEFAULT = 0,
+    EDGE_TARGET_A1      = 1,
+    EDGE_TARGET_A2      = 2,
+    EDGE_TARGET_B1      = 3,
+    EDGE_TARGET_B2      = 4,
 };
 
 enum screensaver_mode_e {

@@ -61,5 +61,7 @@ const config_t default_config = {
     .hotkey_toggle = HOTKEY_TOGGLE,
     .kbd_led_as_indicator = KBD_LED_AS_INDICATOR,
     .jump_threshold = JUMP_THRESHOLD,
-    .vertical_screen2_split = 0,
+    ._legacy_reserved = 0,
+    .right_edge_target = { EDGE_TARGET_DEFAULT, EDGE_TARGET_DEFAULT },
+    ._reserved = 0,
 };
