@@ -127,6 +127,11 @@ const I18N = {
     "lbl_size_presets": "Size presets:",
     "preset_24_vert": "24\" Vertical (1080×1920)",
     "preset_10_tab": "10\" Tablet (960×600)",
+    "legend_a": "PC A",
+    "legend_b": "PC B",
+    "legend_link": "Crossover edge",
+    "screen_count_a": "PC A Screens",
+    "screen_count_b": "PC B Screens",
     "Keyboard": "Keyboard",
     "Force KBD Boot Protocol": "Force KBD Boot Protocol",
     "KBD LED as Indicator": "KBD LED as Indicator",
@@ -139,9 +144,8 @@ const I18N = {
     "opt_Operating System_Android": "Android",
     "opt_Operating System_ChromeOS": "ChromeOS",
     "opt_Operating System_Other": "Other",
-    "opt_Cursor Park Position_Top": "Top",
-    "opt_Cursor Park Position_Bottom": "Bottom",
-    "opt_Cursor Park Position_Previous": "Previous",
+    "opt_Cursor Park Position_Hide": "Hide",
+    "opt_Cursor Park Position_Previous": "Keep in place",
     "opt_Mode_Disabled": "Disabled",
     "opt_Mode_Pong": "Pong",
     "opt_Mode_Jitter": "Jitter"
@@ -195,6 +199,11 @@ const I18N = {
     "lbl_size_presets": "常用尺寸预设：",
     "preset_24_vert": "24\" 竖屏 (1080×1920)",
     "preset_10_tab": "10\" 平板 (960×600)",
+    "legend_a": "电脑 A",
+    "legend_b": "电脑 B",
+    "legend_link": "可跨屏连通边",
+    "screen_count_a": "电脑 A 显示器数量",
+    "screen_count_b": "电脑 B 显示器数量",
     "Keyboard": "键盘设置",
     "Force KBD Boot Protocol": "强制键盘 Boot 协议（兼容特殊键盘）",
     "KBD LED as Indicator": "用键盘指示灯显示当前激活电脑",
@@ -205,7 +214,7 @@ const I18N = {
     "tip_Speed X": "鼠标水平移动速度倍率",
     "tip_Speed Y": "鼠标垂直移动速度倍率",
     "tip_Operating System": "影响锁屏快捷键与鼠标/多屏适配（ChromeOS 请选 ChromeOS，将自动使用相对鼠标模式防止光标隐藏）",
-    "tip_Cursor Park Position": "鼠标切去另一台电脑后，本机光标的隐藏停靠位置",
+    "tip_Cursor Park Position": "鼠标切去另一台电脑后，选择隐藏本机光标还是留在原位",
     "tip_Jump Threshold": "跨越另一台电脑边界所需的额外推动阈值（0 表示到达边缘即切换）",
     "tip_KBD LED as Indicator": "借用键盘 Caps Lock 等指示灯提示当前所在电脑",
     "tip_Enforce Ports": "开启后固定 A 口仅接键盘、B 口仅接鼠标",
@@ -215,8 +224,7 @@ const I18N = {
     "opt_Operating System_Android": "Android",
     "opt_Operating System_ChromeOS": "ChromeOS",
     "opt_Operating System_Other": "其他",
-    "opt_Cursor Park Position_Top": "顶部隐藏",
-    "opt_Cursor Park Position_Bottom": "底部隐藏",
+    "opt_Cursor Park Position_Hide": "隐藏",
     "opt_Cursor Park Position_Previous": "留在原位",
     "opt_Mode_Disabled": "关闭",
     "opt_Mode_Pong": "弹球移动 (Pong)",
@@ -356,6 +364,8 @@ function updateElement(key, event) {
 
   if (dataType in methods) {
     var value = methods[dataType].call(event.data, dataOffset, true) / scaleOf(element);
+    if ((key == 18 || key == 48) && value === 1)
+      value = 0;
     setValue(element, value);
 
     if (element.hasAttribute('data-hex'))
@@ -518,7 +528,7 @@ function computeCanvasView(activeIndices, canvas) {
     return frozenView;
 
   const cw = canvas.clientWidth || 640;
-  const ch = canvas.clientHeight || 280;
+  const ch = canvas.clientHeight || 380;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
 
   for (const idx of activeIndices) {
@@ -529,7 +539,7 @@ function computeCanvasView(activeIndices, canvas) {
     if (r.y + r.h > maxY) maxY = r.y + r.h;
   }
 
-  const padWorld = 450;
+  const padWorld = 320;
   const ww = Math.max(1000, (maxX - minX) + padWorld * 2);
   const wh = Math.max(800, (maxY - minY) + padWorld * 2);
   const scale = Math.min((cw - 24) / ww, (ch - 24) / wh);

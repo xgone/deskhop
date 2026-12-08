@@ -524,16 +524,15 @@ static void do_screen_switch_2d(device_t *state, int direction) {
         if (state->mouse_buttons)
             return;
 
-        uint8_t *mouse_park_pos = &output->mouse_park_pos;
-        int16_t park_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD :
-                         (*mouse_park_pos == 1) ? MAX_SCREEN_COORD :
-                                                  state->pointer_y;
-        int16_t park_x = (direction == TOP || direction == BOTTOM)
-                             ? ((*mouse_park_pos == 3) ? state->pointer_x : MAX_SCREEN_COORD)
-                             : MAX_SCREEN_COORD;
-
-        mouse_report_t hidden_pointer = {.y = park_y, .x = park_x};
-        output_mouse_report(&hidden_pointer, state);
+        if (output->mouse_park_pos != 3) {
+            /* Hide cursor (0 = Hide, also treats legacy 1 as Hide) */
+            mouse_report_t hidden_pointer = {
+                .x    = MAX_SCREEN_COORD,
+                .y    = MIN_SCREEN_COORD,
+                .mode = ABSOLUTE,
+            };
+            output_mouse_report(&hidden_pointer, state);
+        }
 
         output->screen_index = 1;
         state->relative_mouse = false;

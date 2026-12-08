@@ -117,25 +117,55 @@
             </div>
           </div>
 
+          <div class="layout-counts-bar">
+            <label class="count-field">
+              <span class="lg-dot lg-a"></span>
+              <span data-i18n="screen_count_a">PC A Screens</span>
+              <select class="api count-select" data-type="uint32" data-key="11" required>
+                <option disabled selected value></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+            <label class="count-field">
+              <span class="lg-dot lg-b"></span>
+              <span data-i18n="screen_count_b">PC B Screens</span>
+              <select class="api count-select" data-type="uint32" data-key="41" required>
+                <option disabled selected value></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+
           <div id="layout-canvas" aria-label="2D Display Layout">
             <div id="layout-drag-tip"></div>
+            <div id="layout-legend" class="layout-legend">
+              <span class="lg-item"><i class="lg-dot lg-a"></i><span data-i18n="legend_a">PC A</span></span>
+              <span class="lg-item"><i class="lg-dot lg-b"></i><span data-i18n="legend_b">PC B</span></span>
+              <span class="lg-item"><i class="lg-bar"></i><span data-i18n="legend_link">Crossover edge</span></span>
+            </div>
           </div>
 
-          <div id="layout-inspector" class="layout-inspector">
-            <span id="sel-screen-name" class="sel-badge">A1</span>
-            <label class="rect-lbl">X <input type="number" id="inp-rect-x" class="rect-num" step="10" /></label>
-            <label class="rect-lbl">Y <input type="number" id="inp-rect-y" class="rect-num" step="10" /></label>
-            <label class="rect-lbl"><span data-i18n="lbl_width">W</span> <input type="number" id="inp-rect-w" class="rect-num" min="320" max="10000" step="10" /></label>
-            <label class="rect-lbl"><span data-i18n="lbl_height">H</span> <input type="number" id="inp-rect-h" class="rect-num" min="240" max="10000" step="10" /></label>
-            <button type="button" class="button button-outline btn-sm" id="btnRotateScreen" data-i18n="btn_rotate">Rotate 90°</button>
-          </div>
+          <div class="layout-controls-card">
+            <div id="layout-inspector" class="layout-inspector">
+              <span id="sel-screen-name" class="sel-badge">A1</span>
+              <label class="rect-lbl">X <input type="number" id="inp-rect-x" class="rect-num" step="10" /></label>
+              <label class="rect-lbl">Y <input type="number" id="inp-rect-y" class="rect-num" step="10" /></label>
+              <label class="rect-lbl"><span data-i18n="lbl_width">W</span> <input type="number" id="inp-rect-w" class="rect-num" min="320" max="10000" step="10" /></label>
+              <label class="rect-lbl"><span data-i18n="lbl_height">H</span> <input type="number" id="inp-rect-h" class="rect-num" min="240" max="10000" step="10" /></label>
+              <button type="button" class="button button-outline btn-sm" id="btnRotateScreen" data-i18n="btn_rotate">Rotate 90°</button>
+            </div>
 
-          <div class="layout-presets">
-            <span class="preset-lbl" data-i18n="lbl_size_presets">Size presets:</span>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="2560" data-h="1440">27" 2K (2560×1440)</button>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1080" data-h="1920" data-i18n="preset_24_vert">24" Vertical (1080×1920)</button>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="960" data-h="600" data-i18n="preset_10_tab">10" Tablet (960×600)</button>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1920" data-h="1080">1080p (1920×1080)</button>
+            <div class="layout-presets">
+              <span class="preset-lbl" data-i18n="lbl_size_presets">Size presets:</span>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="2560" data-h="1440">27" 2K (2560×1440)</button>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1080" data-h="1920" data-i18n="preset_24_vert">24" Vertical (1080×1920)</button>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="960" data-h="600" data-i18n="preset_10_tab">10" Tablet (960×600)</button>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1920" data-h="1080">1080p (1920×1080)</button>
+            </div>
           </div>
 
           {% for k in range(90, 102) %}

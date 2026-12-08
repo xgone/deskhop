@@ -43,11 +43,10 @@ CONFIG_ = [
 ]
 
 OUTPUT_ = [
-    FormField(1, "Screen Count", 1, {1: "1", 2: "2", 3: "3"}, "uint32"),
     FormField(2, "Speed X", 16, {"min": 1, "max": 100}, "int32", "range"),
     FormField(3, "Speed Y", 16, {"min": 1, "max": 100}, "int32", "range"),
     FormField(6, "Operating System", 1, {1: "Linux", 2: "MacOS", 3: "Windows", 4: "Android", 5: "ChromeOS", 255: "Other"}, "uint8"),
-    FormField(8, "Cursor Park Position", 0, {0: "Top", 1: "Bottom", 3: "Previous"}, "uint8"),
+    FormField(8, "Cursor Park Position", 0, {0: "Hide", 3: "Previous"}, "uint8"),
     FormField(1003, "Screensaver", elem="label"),
     FormField(9, "Mode", 0, {0: "Disabled", 1: "Pong", 2: "Jitter"}, "uint8"),
     FormField(10, "Only If Inactive", None, {}, "uint8", "checkbox"),

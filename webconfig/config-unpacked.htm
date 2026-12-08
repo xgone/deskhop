@@ -325,7 +325,7 @@ input[type='number'].input-inline {
 
 .container {
   margin: 0 auto;
-  max-width: 112.0rem;
+  max-width: 124.0rem;
   padding: 0 2.0rem;
   position: relative;
   width: 100%;
@@ -726,48 +726,76 @@ img {
 }
 
 .layout-section {
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
-  border-top: 1px solid #d7e5f0;
-  border-bottom: 1px solid #d7e5f0;
-  margin-bottom: 1.5rem;
+  background-color: #f7fafc;
+  border: 1px solid #d7e5f0;
+  border-radius: 1.0rem;
+  padding: 2.2rem 2.4rem;
+  margin: 1.6rem 0 2.0rem 0;
 }
 
 .layout-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 0.8rem;
+  align-items: center;
+  gap: 1.2rem;
+  margin-bottom: 1.4rem;
 }
 
 .layout-hint {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   color: #5c7080;
   margin-bottom: 0;
 }
 
 .layout-actions {
   display: flex;
-  gap: 0.6rem;
+  gap: 1.0rem;
   flex-wrap: wrap;
 }
 
+.layout-counts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2.4rem;
+  background-color: #fff;
+  border: 1px solid #dce6f0;
+  border-radius: .8rem;
+  padding: 1.0rem 1.6rem;
+  margin-bottom: 1.4rem;
+}
+
+.count-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0 !important;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.count-select {
+  width: 7.8rem !important;
+  height: 3.4rem !important;
+  margin-bottom: 0 !important;
+  font-size: 1.4rem !important;
+}
+
 .btn-sm {
-  height: 3.0rem !important;
-  line-height: 2.8rem !important;
-  padding: 0 1.0rem !important;
-  font-size: 1.1rem !important;
+  height: 3.4rem !important;
+  line-height: 3.2rem !important;
+  padding: 0 1.4rem !important;
+  font-size: 1.2rem !important;
   margin-bottom: 0 !important;
   text-transform: none !important;
 }
 
 .btn-xs {
-  height: 2.4rem !important;
-  line-height: 2.2rem !important;
-  padding: 0 0.8rem !important;
-  font-size: 1.1rem !important;
+  height: 3.0rem !important;
+  line-height: 2.8rem !important;
+  padding: 0 1.1rem !important;
+  font-size: 1.2rem !important;
   margin-bottom: 0 !important;
   text-transform: none !important;
 }
@@ -775,24 +803,66 @@ img {
 #layout-canvas {
   position: relative;
   width: 100%;
-  height: 280px;
+  height: 380px;
   background-color: #1a212b;
   background-image:
     linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
-  border-radius: .6rem;
+  background-size: 28px 28px;
+  border-radius: .8rem;
   border: 1px solid #303b4a;
   overflow: hidden;
   user-select: none;
   touch-action: none;
-  margin-bottom: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+.layout-legend {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  background: rgba(18, 24, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 1.15rem;
+  color: #dce6f2;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lg-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.lg-dot.lg-a { background-color: #9e7be6; }
+.lg-dot.lg-b { background-color: #6bc462; }
+
+.lg-bar {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: #38e8ff;
+  box-shadow: 0 0 5px #38e8ff;
 }
 
 .layout-screen {
   position: absolute;
   box-sizing: border-box;
-  border-radius: .4rem;
+  border-radius: .5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -802,7 +872,7 @@ img {
   transition: box-shadow 0.1s;
   font-weight: 700;
   text-align: center;
-  padding: 2px;
+  padding: 4px;
 }
 
 .layout-screen:active {
@@ -820,20 +890,20 @@ img {
 }
 
 .layout-screen.selected {
-  box-shadow: 0 0 0 2px #ffd166, 0 4px 12px rgba(0,0,0,0.45);
+  box-shadow: 0 0 0 2px #ffd166, 0 4px 14px rgba(0,0,0,0.5);
   z-index: 10;
 }
 
 .layout-screen .scr-title {
-  font-size: 1.4rem;
-  line-height: 1.2;
+  font-size: 1.6rem;
+  line-height: 1.25;
 }
 
 .layout-screen .scr-dim {
-  font-size: 1.0rem;
+  font-size: 1.15rem;
   font-weight: 400;
-  opacity: 0.88;
-  line-height: 1.2;
+  opacity: 0.9;
+  line-height: 1.25;
 }
 
 .layout-guide {
@@ -857,32 +927,41 @@ img {
 
 #layout-drag-tip {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(0, 0, 0, 0.72);
+  top: 10px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.78);
   color: #ffd166;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 1.1rem;
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-size: 1.2rem;
   pointer-events: none;
   display: none;
   z-index: 30;
+}
+
+.layout-controls-card {
+  background-color: #fff;
+  border: 1px solid #dce6f0;
+  border-radius: .8rem;
+  padding: 1.4rem 1.8rem;
 }
 
 .layout-inspector {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.8rem;
+  gap: 1.4rem 1.8rem;
+  margin-bottom: 1.2rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid #edf2f7;
 }
 
 .sel-badge {
   display: inline-block;
-  padding: 0.2rem 0.9rem;
-  border-radius: .4rem;
+  padding: 0.4rem 1.2rem;
+  border-radius: .5rem;
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   color: #fff;
   background-color: #384955;
 }
@@ -893,29 +972,29 @@ img {
 .rect-lbl {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
   margin-bottom: 0 !important;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 600;
 }
 
 .rect-num {
-  width: 7.4rem !important;
-  height: 2.8rem !important;
-  padding: 0.2rem 0.6rem !important;
+  width: 8.8rem !important;
+  height: 3.4rem !important;
+  padding: 0.3rem 0.8rem !important;
   margin-bottom: 0 !important;
-  font-size: 1.3rem !important;
+  font-size: 1.4rem !important;
 }
 
 .layout-presets {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.9rem;
 }
 
 .preset-lbl {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   color: #5c7080;
 }
 
@@ -1001,34 +1080,6 @@ img {
           </svg>
 
             <h3 data-i18n="output_a">Output A</h3>
-
-            
-              
-
-
-
-
-
-
-
-
-  
-    
-<label class="" data-i18n="Screen Count" data-i18n-title="tip_Screen Count"> Screen Count</label>
-
-    <select class="api" data-type="uint32" data-key="11" required>
-    <option disabled selected value></option>
-
-    
-    <option value="1">1</option>
-    
-    <option value="2">2</option>
-    
-    <option value="3">3</option>
-    
-    </select><br />
-
-  
 
             
               
@@ -1150,9 +1201,7 @@ img {
     <option disabled selected value></option>
 
     
-    <option value="0" data-i18n="opt_Cursor Park Position_Top">Top</option>
-    
-    <option value="1" data-i18n="opt_Cursor Park Position_Bottom">Bottom</option>
+    <option value="0" data-i18n="opt_Cursor Park Position_Hide">Hide</option>
     
     <option value="3" data-i18n="opt_Cursor Park Position_Previous">Previous</option>
     
@@ -1295,34 +1344,6 @@ img {
 
 
   
-    
-<label class="" data-i18n="Screen Count" data-i18n-title="tip_Screen Count"> Screen Count</label>
-
-    <select class="api" data-type="uint32" data-key="41" required>
-    <option disabled selected value></option>
-
-    
-    <option value="1">1</option>
-    
-    <option value="2">2</option>
-    
-    <option value="3">3</option>
-    
-    </select><br />
-
-  
-
-            
-              
-
-
-
-
-
-
-
-
-  
   <div class="clearfix">
     <form>
       
@@ -1432,9 +1453,7 @@ img {
     <option disabled selected value></option>
 
     
-    <option value="0" data-i18n="opt_Cursor Park Position_Top">Top</option>
-    
-    <option value="1" data-i18n="opt_Cursor Park Position_Bottom">Bottom</option>
+    <option value="0" data-i18n="opt_Cursor Park Position_Hide">Hide</option>
     
     <option value="3" data-i18n="opt_Cursor Park Position_Previous">Previous</option>
     
@@ -1574,25 +1593,55 @@ img {
             </div>
           </div>
 
+          <div class="layout-counts-bar">
+            <label class="count-field">
+              <span class="lg-dot lg-a"></span>
+              <span data-i18n="screen_count_a">PC A Screens</span>
+              <select class="api count-select" data-type="uint32" data-key="11" required>
+                <option disabled selected value></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+            <label class="count-field">
+              <span class="lg-dot lg-b"></span>
+              <span data-i18n="screen_count_b">PC B Screens</span>
+              <select class="api count-select" data-type="uint32" data-key="41" required>
+                <option disabled selected value></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+
           <div id="layout-canvas" aria-label="2D Display Layout">
             <div id="layout-drag-tip"></div>
+            <div id="layout-legend" class="layout-legend">
+              <span class="lg-item"><i class="lg-dot lg-a"></i><span data-i18n="legend_a">PC A</span></span>
+              <span class="lg-item"><i class="lg-dot lg-b"></i><span data-i18n="legend_b">PC B</span></span>
+              <span class="lg-item"><i class="lg-bar"></i><span data-i18n="legend_link">Crossover edge</span></span>
+            </div>
           </div>
 
-          <div id="layout-inspector" class="layout-inspector">
-            <span id="sel-screen-name" class="sel-badge">A1</span>
-            <label class="rect-lbl">X <input type="number" id="inp-rect-x" class="rect-num" step="10" /></label>
-            <label class="rect-lbl">Y <input type="number" id="inp-rect-y" class="rect-num" step="10" /></label>
-            <label class="rect-lbl"><span data-i18n="lbl_width">W</span> <input type="number" id="inp-rect-w" class="rect-num" min="320" max="10000" step="10" /></label>
-            <label class="rect-lbl"><span data-i18n="lbl_height">H</span> <input type="number" id="inp-rect-h" class="rect-num" min="240" max="10000" step="10" /></label>
-            <button type="button" class="button button-outline btn-sm" id="btnRotateScreen" data-i18n="btn_rotate">Rotate 90°</button>
-          </div>
+          <div class="layout-controls-card">
+            <div id="layout-inspector" class="layout-inspector">
+              <span id="sel-screen-name" class="sel-badge">A1</span>
+              <label class="rect-lbl">X <input type="number" id="inp-rect-x" class="rect-num" step="10" /></label>
+              <label class="rect-lbl">Y <input type="number" id="inp-rect-y" class="rect-num" step="10" /></label>
+              <label class="rect-lbl"><span data-i18n="lbl_width">W</span> <input type="number" id="inp-rect-w" class="rect-num" min="320" max="10000" step="10" /></label>
+              <label class="rect-lbl"><span data-i18n="lbl_height">H</span> <input type="number" id="inp-rect-h" class="rect-num" min="240" max="10000" step="10" /></label>
+              <button type="button" class="button button-outline btn-sm" id="btnRotateScreen" data-i18n="btn_rotate">Rotate 90°</button>
+            </div>
 
-          <div class="layout-presets">
-            <span class="preset-lbl" data-i18n="lbl_size_presets">Size presets:</span>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="2560" data-h="1440">27" 2K (2560×1440)</button>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1080" data-h="1920" data-i18n="preset_24_vert">24" Vertical (1080×1920)</button>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="960" data-h="600" data-i18n="preset_10_tab">10" Tablet (960×600)</button>
-            <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1920" data-h="1080">1080p (1920×1080)</button>
+            <div class="layout-presets">
+              <span class="preset-lbl" data-i18n="lbl_size_presets">Size presets:</span>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="2560" data-h="1440">27" 2K (2560×1440)</button>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1080" data-h="1920" data-i18n="preset_24_vert">24" Vertical (1080×1920)</button>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="960" data-h="600" data-i18n="preset_10_tab">10" Tablet (960×600)</button>
+              <button type="button" class="button button-outline btn-xs size-preset-btn" data-w="1920" data-h="1080">1080p (1920×1080)</button>
+            </div>
           </div>
 
           
@@ -2011,6 +2060,11 @@ const I18N = {
     "lbl_size_presets": "Size presets:",
     "preset_24_vert": "24\" Vertical (1080×1920)",
     "preset_10_tab": "10\" Tablet (960×600)",
+    "legend_a": "PC A",
+    "legend_b": "PC B",
+    "legend_link": "Crossover edge",
+    "screen_count_a": "PC A Screens",
+    "screen_count_b": "PC B Screens",
     "Keyboard": "Keyboard",
     "Force KBD Boot Protocol": "Force KBD Boot Protocol",
     "KBD LED as Indicator": "KBD LED as Indicator",
@@ -2023,9 +2077,8 @@ const I18N = {
     "opt_Operating System_Android": "Android",
     "opt_Operating System_ChromeOS": "ChromeOS",
     "opt_Operating System_Other": "Other",
-    "opt_Cursor Park Position_Top": "Top",
-    "opt_Cursor Park Position_Bottom": "Bottom",
-    "opt_Cursor Park Position_Previous": "Previous",
+    "opt_Cursor Park Position_Hide": "Hide",
+    "opt_Cursor Park Position_Previous": "Keep in place",
     "opt_Mode_Disabled": "Disabled",
     "opt_Mode_Pong": "Pong",
     "opt_Mode_Jitter": "Jitter"
@@ -2079,6 +2132,11 @@ const I18N = {
     "lbl_size_presets": "常用尺寸预设：",
     "preset_24_vert": "24\" 竖屏 (1080×1920)",
     "preset_10_tab": "10\" 平板 (960×600)",
+    "legend_a": "电脑 A",
+    "legend_b": "电脑 B",
+    "legend_link": "可跨屏连通边",
+    "screen_count_a": "电脑 A 显示器数量",
+    "screen_count_b": "电脑 B 显示器数量",
     "Keyboard": "键盘设置",
     "Force KBD Boot Protocol": "强制键盘 Boot 协议（兼容特殊键盘）",
     "KBD LED as Indicator": "用键盘指示灯显示当前激活电脑",
@@ -2089,7 +2147,7 @@ const I18N = {
     "tip_Speed X": "鼠标水平移动速度倍率",
     "tip_Speed Y": "鼠标垂直移动速度倍率",
     "tip_Operating System": "影响锁屏快捷键与鼠标/多屏适配（ChromeOS 请选 ChromeOS，将自动使用相对鼠标模式防止光标隐藏）",
-    "tip_Cursor Park Position": "鼠标切去另一台电脑后，本机光标的隐藏停靠位置",
+    "tip_Cursor Park Position": "鼠标切去另一台电脑后，选择隐藏本机光标还是留在原位",
     "tip_Jump Threshold": "跨越另一台电脑边界所需的额外推动阈值（0 表示到达边缘即切换）",
     "tip_KBD LED as Indicator": "借用键盘 Caps Lock 等指示灯提示当前所在电脑",
     "tip_Enforce Ports": "开启后固定 A 口仅接键盘、B 口仅接鼠标",
@@ -2099,8 +2157,7 @@ const I18N = {
     "opt_Operating System_Android": "Android",
     "opt_Operating System_ChromeOS": "ChromeOS",
     "opt_Operating System_Other": "其他",
-    "opt_Cursor Park Position_Top": "顶部隐藏",
-    "opt_Cursor Park Position_Bottom": "底部隐藏",
+    "opt_Cursor Park Position_Hide": "隐藏",
     "opt_Cursor Park Position_Previous": "留在原位",
     "opt_Mode_Disabled": "关闭",
     "opt_Mode_Pong": "弹球移动 (Pong)",
@@ -2240,6 +2297,8 @@ function updateElement(key, event) {
 
   if (dataType in methods) {
     var value = methods[dataType].call(event.data, dataOffset, true) / scaleOf(element);
+    if ((key == 18 || key == 48) && value === 1)
+      value = 0;
     setValue(element, value);
 
     if (element.hasAttribute('data-hex'))
@@ -2402,7 +2461,7 @@ function computeCanvasView(activeIndices, canvas) {
     return frozenView;
 
   const cw = canvas.clientWidth || 640;
-  const ch = canvas.clientHeight || 280;
+  const ch = canvas.clientHeight || 380;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
 
   for (const idx of activeIndices) {
@@ -2413,7 +2472,7 @@ function computeCanvasView(activeIndices, canvas) {
     if (r.y + r.h > maxY) maxY = r.y + r.h;
   }
 
-  const padWorld = 450;
+  const padWorld = 320;
   const ww = Math.max(1000, (maxX - minX) + padWorld * 2);
   const wh = Math.max(800, (maxY - minY) + padWorld * 2);
   const scale = Math.min((cw - 24) / ww, (ch - 24) / wh);
