@@ -355,9 +355,9 @@ static void enter_windows_screen_2d(device_t *state, int dst_out, uint32_t dst_s
 
     if (m1 == NULL || m2 == NULL || m1->w == 0 || m1->h == 0 || m2->w == 0 || m2->h == 0) {
         mouse_report_t fallback_edge = {.x = MAX_SCREEN_COORD, .y = 16000, .mode = ABSOLUTE, .buttons = state->mouse_buttons};
-        mouse_report_t fallback_step = {.x = 50, .y = 0, .mode = RELATIVE, .buttons = 0};
+        mouse_report_t fallback_step = {.x = 6, .y = 0, .mode = RELATIVE, .buttons = 0};
         output_mouse_report(&fallback_edge, state);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 3; i++)
             output_mouse_report(&fallback_step, state);
         return;
     }
@@ -422,26 +422,26 @@ static void enter_windows_screen_2d(device_t *state, int dst_out, uint32_t dst_s
             .buttons = state->mouse_buttons,
         };
         mouse_report_t step_cross = {
-            .x       = (rel_side == RIGHT) ? 50 : -50,
+            .x       = (rel_side == RIGHT) ? 6 : -6,
             .y       = 0,
             .mode    = RELATIVE,
             .buttons = 0,
         };
 
         output_mouse_report(&edge_pos, state);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 3; i++)
             output_mouse_report(&step_cross, state);
 
         int32_t delta_wy = target_wy - bridge_wy;
         if (delta_wy != 0) {
             int32_t spd_y = (to->speed_y > 0) ? to->speed_y : 16;
             int32_t rel_y = (int32_t)(((int64_t)delta_wy * MAX_SCREEN_COORD) / ((int64_t)m1->h * spd_y));
-            if (rel_y < -1200) rel_y = -1200;
-            if (rel_y > 1200)  rel_y = 1200;
+            if (rel_y < -600) rel_y = -600;
+            if (rel_y > 600)  rel_y = 600;
 
             int steps = 0;
-            while (rel_y != 0 && steps < 30) {
-                int16_t chunk = (rel_y > 40) ? 40 : ((rel_y < -40) ? -40 : (int16_t)rel_y);
+            while (rel_y != 0 && steps < 50) {
+                int16_t chunk = (rel_y > 12) ? 12 : ((rel_y < -12) ? -12 : (int16_t)rel_y);
                 mouse_report_t adj = {.x = 0, .y = chunk, .mode = RELATIVE, .buttons = 0};
                 output_mouse_report(&adj, state);
                 rel_y -= chunk;
@@ -481,25 +481,25 @@ static void enter_windows_screen_2d(device_t *state, int dst_out, uint32_t dst_s
         };
         mouse_report_t step_cross = {
             .x       = 0,
-            .y       = (rel_side == BOTTOM) ? 50 : -50,
+            .y       = (rel_side == BOTTOM) ? 6 : -6,
             .mode    = RELATIVE,
             .buttons = 0,
         };
 
         output_mouse_report(&edge_pos, state);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 3; i++)
             output_mouse_report(&step_cross, state);
 
         int32_t delta_wx = target_wx - bridge_wx;
         if (delta_wx != 0) {
             int32_t spd_x = (to->speed_x > 0) ? to->speed_x : 16;
             int32_t rel_x = (int32_t)(((int64_t)delta_wx * MAX_SCREEN_COORD) / ((int64_t)m1->w * spd_x));
-            if (rel_x < -1200) rel_x = -1200;
-            if (rel_x > 1200)  rel_x = 1200;
+            if (rel_x < -600) rel_x = -600;
+            if (rel_x > 600)  rel_x = 600;
 
             int steps = 0;
-            while (rel_x != 0 && steps < 30) {
-                int16_t chunk = (rel_x > 40) ? 40 : ((rel_x < -40) ? -40 : (int16_t)rel_x);
+            while (rel_x != 0 && steps < 50) {
+                int16_t chunk = (rel_x > 12) ? 12 : ((rel_x < -12) ? -12 : (int16_t)rel_x);
                 mouse_report_t adj = {.x = chunk, .y = 0, .mode = RELATIVE, .buttons = 0};
                 output_mouse_report(&adj, state);
                 rel_x -= chunk;
@@ -542,10 +542,10 @@ static void do_screen_switch_2d(device_t *state, int direction) {
         to->screen_index = dst_screen;
 
         if (dst_screen >= 2) {
-            if (direction == RIGHT)       dst_x = MAX_SCREEN_COORD / 16;
-            else if (direction == LEFT)   dst_x = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 16);
-            else if (direction == BOTTOM) dst_y = MAX_SCREEN_COORD / 16;
-            else if (direction == TOP)    dst_y = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 16);
+            if (direction == RIGHT)       dst_x = MAX_SCREEN_COORD / 48;
+            else if (direction == LEFT)   dst_x = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 48);
+            else if (direction == BOTTOM) dst_y = MAX_SCREEN_COORD / 48;
+            else if (direction == TOP)    dst_y = MAX_SCREEN_COORD - (MAX_SCREEN_COORD / 48);
 
             state->pointer_x = dst_x;
             state->pointer_y = dst_y;
@@ -603,8 +603,8 @@ static void do_screen_switch_2d(device_t *state, int direction) {
                 output_mouse_report(&entry_pos, state);
             } else {
                 mouse_report_t nudge = {
-                    .x       = (direction == RIGHT) ? 20 : ((direction == LEFT) ? -20 : 0),
-                    .y       = (direction == BOTTOM) ? 20 : ((direction == TOP) ? -20 : 0),
+                    .x       = (direction == RIGHT) ? 6 : ((direction == LEFT) ? -6 : 0),
+                    .y       = (direction == BOTTOM) ? 6 : ((direction == TOP) ? -6 : 0),
                     .mode    = RELATIVE,
                     .buttons = 0,
                 };
