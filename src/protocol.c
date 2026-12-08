@@ -22,10 +22,7 @@ const field_map_t api_field_map[] = {
     { 11, false, UINT32, 4, offsetof(device_t, config.output[0].screen_count) },
     { 12, false, INT32,  4, offsetof(device_t, config.output[0].speed_x) },
     { 13, false, INT32,  4, offsetof(device_t, config.output[0].speed_y) },
-    { 14, false, INT32,  4, offsetof(device_t, config.output[0].border.top) },
-    { 15, false, INT32,  4, offsetof(device_t, config.output[0].border.bottom) },
     { 16, false, UINT8,  1, offsetof(device_t, config.output[0].os) },
-    { 17, false, UINT8,  1, offsetof(device_t, config.output[0].pos) },
     { 18, false, UINT8,  1, offsetof(device_t, config.output[0].mouse_park_pos) },
     { 19, false, UINT8,  1, offsetof(device_t, config.output[0].screensaver.mode) },
     { 20, false, UINT8,  1, offsetof(device_t, config.output[0].screensaver.only_if_inactive) },
@@ -33,23 +30,18 @@ const field_map_t api_field_map[] = {
     /* Until we increase the payload size from 8 bytes, clamp to avoid exceeding the field size */
     { 21, false, UINT64, 7, offsetof(device_t, config.output[0].screensaver.idle_time_us) },
     { 22, false, UINT64, 7, offsetof(device_t, config.output[0].screensaver.max_time_us) },
-    { 23, false, UINT8,  1, offsetof(device_t, config.right_edge_target[0]) },
 
     /* Output B */
     { 40, false, UINT32, 4, offsetof(device_t, config.output[1].number) },
     { 41, false, UINT32, 4, offsetof(device_t, config.output[1].screen_count) },
     { 42, false, INT32,  4, offsetof(device_t, config.output[1].speed_x) },
     { 43, false, INT32,  4, offsetof(device_t, config.output[1].speed_y) },
-    { 44, false, INT32,  4, offsetof(device_t, config.output[1].border.top) },
-    { 45, false, INT32,  4, offsetof(device_t, config.output[1].border.bottom) },
     { 46, false, UINT8,  1, offsetof(device_t, config.output[1].os) },
-    { 47, false, UINT8,  1, offsetof(device_t, config.output[1].pos) },
     { 48, false, UINT8,  1, offsetof(device_t, config.output[1].mouse_park_pos) },
     { 49, false, UINT8,  1, offsetof(device_t, config.output[1].screensaver.mode) },
     { 50, false, UINT8,  1, offsetof(device_t, config.output[1].screensaver.only_if_inactive) },
     { 51, false, UINT64, 7, offsetof(device_t, config.output[1].screensaver.idle_time_us) },
     { 52, false, UINT64, 7, offsetof(device_t, config.output[1].screensaver.max_time_us) },
-    { 53, false, UINT8,  1, offsetof(device_t, config.right_edge_target[1]) },
 
     /* Common config */
     { 70, false, UINT32, 4, offsetof(device_t, config.version) },
@@ -70,7 +62,6 @@ const field_map_t api_field_map[] = {
     { 82, true,  UINT8,  1, offsetof(device_t, relative_mouse) },
 
     /* 2D Window Layout */
-    { 84,  false, UINT8,  1, offsetof(device_t, config.layout_mode) },
     { 90,  false, UINT32, 4, offsetof(device_t, config.layout_screens[0].x) },
     { 91,  false, UINT32, 4, offsetof(device_t, config.layout_screens[0].w) },
     { 92,  false, UINT32, 4, offsetof(device_t, config.layout_screens[1].x) },

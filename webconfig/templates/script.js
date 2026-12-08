@@ -106,13 +106,8 @@ const I18N = {
     "Screen Count": "Screen Count",
     "Speed X": "Speed X",
     "Speed Y": "Speed Y",
-    "Border Top": "Border Top",
-    "Border Bottom": "Border Bottom",
     "Operating System": "Operating System",
-    "Screen Position": "Screen Position",
     "Cursor Park Position": "Cursor Park Position",
-    "Right Edge Target": "Right Edge Target",
-    "tip_Right Edge Target": "Choose which screen to jump to when moving past this output's right edge (A1/A2/B1/B2), or Default for standard layout.",
     "Screensaver": "Screensaver",
     "Mode": "Mode",
     "Only If Inactive": "Only If Inactive",
@@ -122,10 +117,8 @@ const I18N = {
     "Force Mouse Boot Mode": "Force Mouse Boot Mode",
     "Enable Acceleration": "Enable Acceleration",
     "Jump Threshold": "Jump Threshold",
-    "Enable 2D Window Layout": "Enable 2D Window Layout",
-    "tip_Enable 2D Window Layout": "Use the 2D Display Layout coordinates above instead of simple Left/Right/Top/Bottom switching.",
     "layout_title": "Display Layout (Windows-style 2D)",
-    "layout_hint": "Drag screens to match their physical layout. Edges snap automatically; click any screen to edit size or rotate.",
+    "layout_hint": "Drag screens to align them. Cyan edge bars show active crossover spans; click a screen to resize or rotate.",
     "btn_layout_preset": "Preset (A1 + Vert A2 + B1)",
     "btn_layout_reset": "Reset",
     "btn_rotate": "Rotate 90°",
@@ -146,18 +139,9 @@ const I18N = {
     "opt_Operating System_Android": "Android",
     "opt_Operating System_ChromeOS": "ChromeOS",
     "opt_Operating System_Other": "Other",
-    "opt_Screen Position_Left": "Left",
-    "opt_Screen Position_Right": "Right",
-    "opt_Screen Position_Top": "Top",
-    "opt_Screen Position_Bottom": "Bottom",
     "opt_Cursor Park Position_Top": "Top",
     "opt_Cursor Park Position_Bottom": "Bottom",
     "opt_Cursor Park Position_Previous": "Previous",
-    "opt_Right Edge Target_Default": "Default",
-    "opt_Right Edge Target_A1": "A1 (Output A - Screen 1)",
-    "opt_Right Edge Target_A2": "A2 (Output A - Screen 2)",
-    "opt_Right Edge Target_B1": "B1 (Output B - Screen 1)",
-    "opt_Right Edge Target_B2": "B2 (Output B - Screen 2)",
     "opt_Mode_Disabled": "Disabled",
     "opt_Mode_Pong": "Pong",
     "opt_Mode_Jitter": "Jitter"
@@ -190,12 +174,8 @@ const I18N = {
     "Screen Count": "显示器数量",
     "Speed X": "鼠标水平速度 X",
     "Speed Y": "鼠标垂直速度 Y",
-    "Border Top": "边界起始偏移",
-    "Border Bottom": "边界结束偏移",
     "Operating System": "操作系统",
-    "Screen Position": "屏幕摆放位置",
     "Cursor Park Position": "切出后光标停靠位置",
-    "Right Edge Target": "右边缘切换目标",
     "Screensaver": "防休眠屏保",
     "Mode": "屏保模式",
     "Only If Inactive": "仅在未激活端生效",
@@ -205,10 +185,8 @@ const I18N = {
     "Force Mouse Boot Mode": "强制鼠标 Boot 模式（兼容特殊鼠标）",
     "Enable Acceleration": "启用鼠标加速度",
     "Jump Threshold": "跨屏防误触阈值",
-    "Enable 2D Window Layout": "启用 2D 窗口布局（类似 Windows 显示设置）",
-    "tip_Enable 2D Window Layout": "开启后按上方 2D 窗口布局中的真实相对位置与尺寸进行四向跨屏映射；关闭则使用传统左右/上下模式。",
     "layout_title": "窗口布局（2D 显示器排列）",
-    "layout_hint": "像 Windows 显示设置一样拖拽屏幕对齐物理位置（支持边缘自动磁吸），点击屏幕可改尺寸或旋转，保存配置后生效。",
+    "layout_hint": "像 Windows 显示设置一样拖拽屏幕对齐（支持磁吸）。亮青色边线表示可跨屏连通的区间，保存配置后生效。",
     "btn_layout_preset": "套用推荐布局 (A1+竖屏A2+B1)",
     "btn_layout_reset": "重置排列",
     "btn_rotate": "旋转 90°",
@@ -226,13 +204,9 @@ const I18N = {
     "tip_Screen Count": "该电脑连接的显示器数量（横向多屏填实际数量，单屏填 1）",
     "tip_Speed X": "鼠标水平移动速度倍率",
     "tip_Speed Y": "鼠标垂直移动速度倍率",
-    "tip_Border Top": "用于不同尺寸显示器对齐（左右布局为上边界，上下布局为左边界）",
-    "tip_Border Bottom": "用于不同尺寸显示器对齐（左右布局为下边界，上下布局为右边界）",
     "tip_Operating System": "影响锁屏快捷键与鼠标/多屏适配（ChromeOS 请选 ChromeOS，将自动使用相对鼠标模式防止光标隐藏）",
-    "tip_Screen Position": "选择该屏幕相对另一台电脑的位置：支持左右跨屏（左/右）或上下跨屏（上/下）",
     "tip_Cursor Park Position": "鼠标切去另一台电脑后，本机光标的隐藏停靠位置",
-    "tip_Jump Threshold": "跨越共享屏幕边缘切到另一台电脑所需的额外推动阈值（0 表示到达边缘即切换）",
-    "tip_Right Edge Target": "设置鼠标移到该电脑右侧边缘时直接切换到的目标屏幕（A1/A2/B1/B2）；选“默认”则按屏幕摆放位置自动切换。",
+    "tip_Jump Threshold": "跨越另一台电脑边界所需的额外推动阈值（0 表示到达边缘即切换）",
     "tip_KBD LED as Indicator": "借用键盘 Caps Lock 等指示灯提示当前所在电脑",
     "tip_Enforce Ports": "开启后固定 A 口仅接键盘、B 口仅接鼠标",
     "opt_Operating System_Linux": "Linux",
@@ -241,18 +215,9 @@ const I18N = {
     "opt_Operating System_Android": "Android",
     "opt_Operating System_ChromeOS": "ChromeOS",
     "opt_Operating System_Other": "其他",
-    "opt_Screen Position_Left": "左侧（左右跨屏）",
-    "opt_Screen Position_Right": "右侧（左右跨屏）",
-    "opt_Screen Position_Top": "上方（上下跨屏）",
-    "opt_Screen Position_Bottom": "下方（上下跨屏）",
     "opt_Cursor Park Position_Top": "顶部隐藏",
     "opt_Cursor Park Position_Bottom": "底部隐藏",
     "opt_Cursor Park Position_Previous": "留在原位",
-    "opt_Right Edge Target_Default": "默认（按布局自动）",
-    "opt_Right Edge Target_A1": "A1（电脑 A 第 1 屏）",
-    "opt_Right Edge Target_A2": "A2（电脑 A 第 2 屏）",
-    "opt_Right Edge Target_B1": "B1（电脑 B 第 1 屏）",
-    "opt_Right Edge Target_B2": "B2（电脑 B 第 2 屏）",
     "opt_Mode_Disabled": "关闭",
     "opt_Mode_Pong": "弹球移动 (Pong)",
     "opt_Mode_Jitter": "微幅抖动 (Jitter)"
@@ -471,12 +436,12 @@ async function wipeConfigHandler() {
  * 2D Visual Display Layout Editor
  * ==================================================== */
 const DEFAULT_LAYOUT_RECTS = [
-  { id: 'A1', group: 'a', x: 0,    y: 100,  w: 2560, h: 1440 },
-  { id: 'A2', group: 'a', x: 2560, y: 0,    w: 1080, h: 1920 },
-  { id: 'A3', group: 'a', x: 3640, y: 100,  w: 1920, h: 1080 },
-  { id: 'B1', group: 'b', x: 1600, y: 1540, w: 960,  h: 600  },
-  { id: 'B2', group: 'b', x: 640,  y: 1540, w: 960,  h: 600  },
-  { id: 'B3', group: 'b', x: -320, y: 1540, w: 960,  h: 600  }
+  { id: 'A1', group: 'a', x: 0,     y: 100,  w: 2560, h: 1440 },
+  { id: 'A2', group: 'a', x: 2560,  y: 0,    w: 1080, h: 1920 },
+  { id: 'A3', group: 'a', x: 3640,  y: 100,  w: 1920, h: 1080 },
+  { id: 'B1', group: 'b', x: 800,   y: 1540, w: 960,  h: 600  },
+  { id: 'B2', group: 'b', x: -160,  y: 1540, w: 960,  h: 600  },
+  { id: 'B3', group: 'b', x: -1120, y: 1540, w: 960,  h: 600  }
 ];
 
 let layoutRects = DEFAULT_LAYOUT_RECTS.map(r => ({ ...r }));
@@ -595,6 +560,42 @@ function updateInspectorUI() {
   if (ih && document.activeElement !== ih) ih.value = r.h;
 }
 
+function computeConnectedSegments(srcIdx, dir, active) {
+  const src = layoutRects[srcIdx];
+  const srcLo = (dir === 'left' || dir === 'right') ? src.y : src.x;
+  const srcHi = srcLo + ((dir === 'left' || dir === 'right') ? src.h : src.w);
+  const intervals = [];
+
+  for (const otherIdx of active) {
+    if (otherIdx === srcIdx) continue;
+    const o = layoutRects[otherIdx];
+    let gap = 0, cLo = 0, cHi = 0;
+    if (dir === 'right') {
+      gap = o.x - (src.x + src.w); cLo = o.y; cHi = o.y + o.h;
+    } else if (dir === 'left') {
+      gap = src.x - (o.x + o.w); cLo = o.y; cHi = o.y + o.h;
+    } else if (dir === 'bottom') {
+      gap = o.y - (src.y + src.h); cLo = o.x; cHi = o.x + o.w;
+    } else {
+      gap = src.y - (o.y + o.h); cLo = o.x; cHi = o.x + o.w;
+    }
+    if (gap < -80) continue;
+    const lo = Math.max(srcLo, cLo);
+    const hi = Math.min(srcHi, cHi);
+    if (hi > lo) intervals.push([lo, hi]);
+  }
+
+  intervals.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const iv of intervals) {
+    if (!merged.length || iv[0] > merged[merged.length - 1][1])
+      merged.push(iv);
+    else
+      merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
+  }
+  return { srcLo, srcSpan: srcHi - srcLo, segments: merged };
+}
+
 function renderLayoutCanvas(guides = []) {
   const canvas = document.getElementById('layout-canvas');
   if (!canvas)
@@ -627,6 +628,24 @@ function renderLayoutCanvas(guides = []) {
     div.style.width  = `${Math.max(24, r.w * view.scale)}px`;
     div.style.height = `${Math.max(20, r.h * view.scale)}px`;
     div.innerHTML = `<span class="scr-title">${r.id}</span><span class="scr-dim">${r.w}×${r.h}</span>`;
+
+    ['left', 'right', 'top', 'bottom'].forEach(dir => {
+      const info = computeConnectedSegments(idx, dir, active);
+      for (const [lo, hi] of info.segments) {
+        const edge = document.createElement('div');
+        edge.className = `layout-link-edge ${dir}`;
+        const startPct = ((lo - info.srcLo) / info.srcSpan) * 100;
+        const sizePct = ((hi - lo) / info.srcSpan) * 100;
+        if (dir === 'top' || dir === 'bottom') {
+          edge.style.left = `${startPct}%`;
+          edge.style.width = `${sizePct}%`;
+        } else {
+          edge.style.top = `${startPct}%`;
+          edge.style.height = `${sizePct}%`;
+        }
+        div.appendChild(edge);
+      }
+    });
 
     div.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -720,10 +739,8 @@ function applyPresetLayout() {
   layoutRects = DEFAULT_LAYOUT_RECTS.map(r => ({ ...r }));
   const selA = document.querySelector('[data-key="11"]');
   const selB = document.querySelector('[data-key="41"]');
-  const chk2D = document.querySelector('[data-key="84"]');
   if (selA) selA.value = '2';
   if (selB) selB.value = '1';
-  if (chk2D) chk2D.checked = true;
   selectedLayoutIdx = 0;
   frozenView = null;
   syncLayoutToInputs();

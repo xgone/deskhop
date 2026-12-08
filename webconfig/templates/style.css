@@ -909,3 +909,16 @@ img {
   font-size: 1.2rem;
   color: #5c7080;
 }
+
+.layout-link-edge {
+  position: absolute;
+  background-color: #38e8ff;
+  box-shadow: 0 0 6px #38e8ff;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.layout-link-edge.top    { top: -2px;    height: 3px; }
+.layout-link-edge.bottom { bottom: -2px; height: 3px; }
+.layout-link-edge.left   { left: -2px;   width: 3px;  }
+.layout-link-edge.right  { right: -2px;  width: 3px;  }

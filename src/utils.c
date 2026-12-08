@@ -82,9 +82,7 @@ typedef struct {
     uint8_t  enforce_ports;
     uint16_t jump_threshold;
     output_t output[NUM_SCREENS];
-    uint8_t  _legacy_reserved;
-    uint8_t  right_edge_target[NUM_SCREENS];
-    uint8_t  _reserved;
+    uint8_t  _legacy_reserved[4];
     uint32_t checksum;
 } config_v8_t;
 
@@ -118,7 +116,6 @@ void load_config(device_t *state) {
             memcpy(running_config, &default_config, sizeof(config_t));
             memcpy(running_config, v8, offsetof(config_v8_t, checksum));
             running_config->version = CURRENT_CONFIG_VERSION;
-            running_config->layout_mode = 0;
         } else {
             memcpy(running_config, &default_config, sizeof(config_t));
         }

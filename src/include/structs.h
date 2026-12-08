@@ -80,9 +80,7 @@ typedef struct {
     uint16_t jump_threshold;
 
     output_t output[NUM_SCREENS];
-    uint8_t  _legacy_reserved;               // Unused slot from v0.86
-    uint8_t  right_edge_target[NUM_SCREENS]; // Classic-mode per-output right-edge target
-    uint8_t  layout_mode;                    // 0=classic, 1=2D window layout
+    uint8_t  _legacy_reserved[4]; // Kept for flash layout compatibility with v8/v9
 
     screen_rect_t layout_screens[MAX_LAYOUT_SCREENS]; // [0..2]=A1..A3, [3..5]=B1..B3
 
@@ -183,14 +181,6 @@ enum screen_pos_e {
     MIDDLE = 3,
     TOP    = 4,
     BOTTOM = 5,
-};
-
-enum edge_target_e {
-    EDGE_TARGET_DEFAULT = 0,
-    EDGE_TARGET_A1      = 1,
-    EDGE_TARGET_A2      = 2,
-    EDGE_TARGET_B1      = 3,
-    EDGE_TARGET_B2      = 4,
 };
 
 enum screensaver_mode_e {
