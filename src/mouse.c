@@ -221,46 +221,21 @@ int16_t scale_coordinate(int screen_from, int screen_to, int16_t coord, device_t
     return ((coord - from->border.top) * MAX_SCREEN_COORD) / size_from;
 }
 
-void hide_chromeos_cursor(device_t *state) {
-    output_t *active = &state->config.output[state->active_output];
-    uint8_t park_pos = active->mouse_park_pos;
-    static uint8_t hide_toggle = 0;
-    hide_toggle ^= 1;
-
-    int16_t mouse_y = (park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
-                      (park_pos == 1) ? MAX_SCREEN_COORD : /* Bottom */
-                                        state->pointer_y;  /* Previous */
-
-    /* Toggle X between MAX_SCREEN_COORD and MAX_SCREEN_COORD - 1 so Linux/ChromeOS
-       input core does not deduplicate identical EV_ABS events and reliably hides cursor. */
-    mouse_report_t hide_report = {
-        .x    = MAX_SCREEN_COORD - hide_toggle,
-        .y    = mouse_y,
-        .mode = ABSOLUTE,
-    };
-
-    output_mouse_report(&hide_report, state);
-}
-
 void switch_to_another_pc(
     device_t *state, output_t *output, int output_to, int direction) {
-    if (output->os == CHROMEOS) {
-        hide_chromeos_cursor(state);
-    } else {
-        uint8_t *mouse_park_pos = &state->config.output[state->active_output].mouse_park_pos;
+    uint8_t *mouse_park_pos = &state->config.output[state->active_output].mouse_park_pos;
 
-        int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
-                          (*mouse_park_pos == 1) ? MAX_SCREEN_COORD : /* Bottom */
-                                                   state->pointer_y;  /* Previous */
+    int16_t mouse_y = (*mouse_park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
+                      (*mouse_park_pos == 1) ? MAX_SCREEN_COORD : /* Bottom */
+                                               state->pointer_y;  /* Previous */
 
-        int16_t mouse_x = (direction == TOP || direction == BOTTOM)
-                              ? ((*mouse_park_pos == 3) ? state->pointer_x : MAX_SCREEN_COORD)
-                              : MAX_SCREEN_COORD;
+    int16_t mouse_x = (direction == TOP || direction == BOTTOM)
+                          ? ((*mouse_park_pos == 3) ? state->pointer_x : MAX_SCREEN_COORD)
+                          : MAX_SCREEN_COORD;
 
-        mouse_report_t hidden_pointer = {.y = mouse_y, .x = mouse_x};
+    mouse_report_t hidden_pointer = {.y = mouse_y, .x = mouse_x};
 
-        output_mouse_report(&hidden_pointer, state);
-    }
+    output_mouse_report(&hidden_pointer, state);
     set_active_output(state, output_to);
 
     if (direction == TOP || direction == BOTTOM) {
@@ -466,28 +441,11 @@ void process_mouse_report(uint8_t *raw_report, int len, uint8_t itf, hid_interfa
     /* Calculate and update mouse pointer movement. */
     enum screen_pos_e switch_direction = update_mouse_position(state, &values);
 
-    output_t *active_out = &state->config.output[state->active_output];
-    bool axis_matches = is_vertical_layout(active_out)
-                            ? (switch_direction == TOP || switch_direction == BOTTOM)
-                            : (switch_direction == LEFT || switch_direction == RIGHT);
-    bool will_leave_chromeos = (active_out->os == CHROMEOS
-                                && switch_direction != NONE
-                                && axis_matches
-                                && !state->switch_lock
-                                && !state->gaming_mode
-                                && !state->mouse_buttons
-                                && active_out->screen_index == 1
-                                && active_out->pos != switch_direction);
+    /* Create the report for the output PC based on the updated values */
+    mouse_report_t report = create_mouse_report(state, &values);
 
-    /* Avoid sending a trailing RELATIVE report right before leaving ChromeOS,
-       so it won't race with the ABSOLUTE hide report across EP 0x82 vs EP 0x81. */
-    if (!will_leave_chromeos) {
-        /* Create the report for the output PC based on the updated values */
-        mouse_report_t report = create_mouse_report(state, &values);
-
-        /* Move the mouse, depending where the output is supposed to go */
-        output_mouse_report(&report, state);
-    }
+    /* Move the mouse, depending where the output is supposed to go */
+    output_mouse_report(&report, state);
 
     /* We use the mouse to switch outputs, if switch_direction is LEFT or RIGHT */
     if (switch_direction != NONE)
@@ -513,8 +471,8 @@ void process_mouse_queue_task(device_t *state) {
     if (tud_suspended())
         tud_remote_wakeup();
 
-    /* Wait until both HID endpoints are ready so EP 0x81 (ABS) and EP 0x82 (REL) stay ordered */
-    if (!tud_hid_n_ready(ITF_NUM_HID) || !tud_hid_n_ready(ITF_NUM_HID_REL_M))
+    /* If it's not ready, we'll try on the next pass */
+    if (!tud_hid_n_ready(ITF_NUM_HID))
         return;
 
     /* If the interface is configured as a keyboard in boot protocol, discard mouse data. */
