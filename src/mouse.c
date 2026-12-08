@@ -224,19 +224,17 @@ int16_t scale_coordinate(int screen_from, int screen_to, int16_t coord, device_t
 void hide_chromeos_cursor(device_t *state) {
     output_t *active = &state->config.output[state->active_output];
     uint8_t park_pos = active->mouse_park_pos;
-    static uint8_t hide_toggle = 0;
-    hide_toggle ^= 1;
 
-    int16_t mouse_y = (park_pos == 0) ? MIN_SCREEN_COORD : /* Top */
-                      (park_pos == 1) ? MAX_SCREEN_COORD : /* Bottom */
-                                        state->pointer_y;  /* Previous */
+    /* Previous (3): leave the cursor where it is */
+    if (park_pos == 3)
+        return;
 
-    /* Toggle X between MAX_SCREEN_COORD and MAX_SCREEN_COORD - 1 so Linux/ChromeOS
-       input core does not deduplicate identical EV_ABS events and reliably hides cursor. */
+    /* ChromeOS does not move/hide an active relative cursor via ABSOLUTE reports,
+       so push it into the right-top or right-bottom corner via a RELATIVE report. */
     mouse_report_t hide_report = {
-        .x    = MAX_SCREEN_COORD - hide_toggle,
-        .y    = mouse_y,
-        .mode = ABSOLUTE,
+        .x    = MAX_SCREEN_COORD,
+        .y    = (park_pos == 0) ? -MAX_SCREEN_COORD : MAX_SCREEN_COORD,
+        .mode = RELATIVE,
     };
 
     output_mouse_report(&hide_report, state);
